@@ -6,6 +6,7 @@ import {
   displayTitle,
   editDistance,
   findDuplicates,
+  initialsIn,
   leadingName,
   normalizeName,
   slugBase,
@@ -85,6 +86,11 @@ describe("findDuplicates", () => {
     ["The Necks", "Necks", "variant"],
     ["Foo Trio", "Foo", "variant"],
     ["Marta Forsberg (SE)", "Marta Forsberg", "variant"],
+    ["CM von Hausswolff", "Carl Michael von Hausswolff", "initials"],
+    ["C.M. von Hausswolff", "Carl-Mikael von Hausswolff", "initials"],
+    ["D Karlsson", "Daniel Karlsson", "initials"],
+    ["D. Karlsson", "Daniel Mikael Karlsson", "initials"],
+    ["Carl M Lundberg", "Carl Magnus Lundberg", "initials"],
     ["DJ Magnus Nygren", "Magnus Nygren", "variant"],
     ["Karlheinz Stockhausen", "Kartlheinz Stockhausen", "spelling"],
     ["Sten-Olaf Hellström", "Sten-Olof Hellström", "spelling"],
@@ -129,6 +135,12 @@ describe("findDuplicates", () => {
     ["Johan Söderberg", "Jonas Söderberg"],
     ["Karin Johansson", "Karin Hansson"],
     ["Delete", "Delete"],
+    // Initials for other first names, or another surname.
+    ["CM von Hausswolff", "Carl Johan von Hausswolff"],
+    ["D Karlsson", "Daniel Svensson"],
+    ["Carl M Lundberg", "Erik Magnus Lundberg"],
+    // Capitals throughout are shouting, not initials.
+    ["AK BRUS", "Anna Karin Brus"],
   ])("leaves %j and %j apart", (first, second) => {
     expect(
       findDuplicates([profile("a", first), profile("b", second)]).groups,
@@ -267,6 +279,73 @@ describe("combined profiles", () => {
 
   it("does not split a name on a bare letter", () => {
     expect(findDuplicates([profile("m", "Malcolm X")]).combined).toEqual([]);
+  });
+});
+
+describe("initialsIn", () => {
+  it("marks single letters and short runs of capitals", () => {
+    expect(initialsIn("C.M. Lundberg")).toEqual([true, true, false]);
+    expect(initialsIn("CM von Hausswolff")).toEqual([true, false, false]);
+    expect(initialsIn("Daniel M Karlsson")).toEqual([false, true, false]);
+  });
+
+  it("marks neither a billing word nor a title in capitals", () => {
+    expect(initialsIn("DJ Koze")).toEqual([false, false]);
+    expect(initialsIn("ANNA LINDAL")).toEqual([false, false]);
+  });
+});
+
+describe("initials that fit several artists", () => {
+  const roster = [
+    profile("d", "D Karlsson"),
+    profile("daniel", "Daniel Karlsson"),
+    profile("david", "David Karlsson"),
+  ];
+
+  it("are listed with each, without making them one group", () => {
+    const { groups } = findDuplicates(roster);
+
+    expect(groups).toEqual([
+      expect.objectContaining({
+        slugs: ["d", "daniel", "david"],
+        ambiguous: true,
+        confidence: "possible",
+      }),
+    ]);
+  });
+
+  it("share one group when they are alike themselves", () => {
+    const { groups } = findDuplicates([
+      ...roster,
+      profile("d-2", "D. Karlsson"),
+    ]);
+    const ambiguous = groups.filter((group) => group.ambiguous);
+
+    expect(ambiguous).toHaveLength(1);
+    expect(ambiguous[0].slugs).toEqual(["d", "daniel", "david", "d-2"]);
+  });
+
+  it("fit one artist where the first names agree", () => {
+    const { groups } = findDuplicates([
+      profile("cm", "CM von Hausswolff"),
+      profile("carl-michael", "Carl Michael von Hausswolff"),
+      profile("carl-mikael", "Carl-Mikael von Hausswolff"),
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].ambiguous).toBeUndefined();
+    expect(groups[0].slugs).toEqual(["cm", "carl-michael", "carl-mikael"]);
+  });
+
+  it("join the group when every artist they fit is one", () => {
+    const { groups } = findDuplicates([
+      ...roster.slice(0, 2),
+      profile("daniel-2", "DANIEL KARLSSON"),
+    ]);
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0].slugs).toEqual(["d", "daniel", "daniel-2"]);
+    expect(groups[0].ambiguous).toBeUndefined();
   });
 });
 
