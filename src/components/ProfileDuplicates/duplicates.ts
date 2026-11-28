@@ -16,6 +16,9 @@ export type CandidateProfile = Pick<
  *   taken ("scott-cazan" / "scott-cazan-rXU", "space" / "space-2").
  * - `spacing`: identical once spaces are taken out too ("DJKoze" / "DJ Koze").
  * - `word-order`: the same words in another order ("Jones Darius").
+ * - `initials`: the same surname, with initials for the first names on one
+ *   side ("CM von Hausswolff" / "Carl Michael von Hausswolff", "D Karlsson" /
+ *   "Daniel Karlsson").
  * - `spelling`: a letter or two apart ("Crysabel Riley" / "Crystabel Riley").
  * - `variant`: the same once a prefix, suffix or bracketed note is dropped
  *   ("The Foo", "DJ Foo", "Foo Trio", "Foo (live)").
@@ -27,6 +30,7 @@ export const REASONS = [
   "slug",
   "spacing",
   "word-order",
+  "initials",
   "spelling",
   "variant",
   "middle-name",
@@ -42,7 +46,16 @@ export type Match = { a: string; b: string; reason: Reason };
 export type DuplicateGroup = {
   /** Slugs, in the order the profiles were given. */
   slugs: string[];
-  /** Every pair that tied the group together, strongest reason first. */
+  /**
+   * Set where initials fit several artists ("D Karlsson": Daniel, David):
+   * the group is the initials and every artist they fit, who are not taken
+   * to be one another.
+   */
+  ambiguous?: boolean;
+  /**
+   * Every pair that tied the group together, strongest reason first. In an
+   * ambiguous group, `a` is always the profile with initials.
+   */
   matches: Match[];
   confidence: "likely" | "possible";
 };
@@ -97,6 +110,32 @@ export const normalizeName = (name: string) =>
     .replace(/['’`]/g, "")
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .trim();
+
+/**
+ * Which of a title's words, as `normalizeName` splits it, are initials: a
+ * single letter ("D Karlsson", "C.M. Lundberg"), or two or three capitals
+ * ("CM von Hausswolff") in a title that is not in capitals throughout, where
+ * every word would look like initials.
+ */
+export const initialsIn = (title: string) => {
+  const words = title
+    .normalize("NFKD")
+    .replace(/\p{M}+/gu, "")
+    .replace(/&/g, " and ")
+    .replace(/['’`]/g, "")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim()
+    .split(" ");
+  const shouting = title === title.toUpperCase();
+
+  return words.map(
+    (word) =>
+      /^\p{L}$/u.test(word) ||
+      (!shouting &&
+        /^\p{Lu}{2,3}$/u.test(word) &&
+        !BILLING_WORDS.has(word.toLowerCase())),
+  );
+};
 
 /**
  * Titles that are not a name but a note to whoever tidies the roster. Left out
@@ -291,6 +330,104 @@ const isMiddleNameVariant = (short: string[], long: string[]) => {
   return index === short.length;
 };
 
+/** Words that belong to the surname after them ("von Hausswolff"). */
+const PARTICLES = new Set([
+  "af",
+  "da",
+  "de",
+  "del",
+  "della",
+  "den",
+  "der",
+  "di",
+  "du",
+  "la",
+  "le",
+  "ten",
+  "ter",
+  "van",
+  "von",
+  "zu",
+]);
+
+/**
+ * A name as first names and surname, each first name as the letters it
+ * stands for: an initial as each of its letters ("cm" as c, m), a full name
+ * as its first letter, carrying the name.
+ */
+const splitName = ({ words, initials }: PreparedName) => {
+  let start = words.length - 1;
+  while (start > 1 && PARTICLES.has(words[start - 1])) start--;
+
+  return {
+    surname: words.slice(start).join(" "),
+    given: words
+      .slice(0, start)
+      .flatMap((word, index): { letter: string; word: string | null }[] =>
+        initials[index]
+          ? [...word].map((letter) => ({ letter, word: null }))
+          : [{ letter: word[0], word }],
+      ),
+  };
+};
+
+/**
+ * Whether `short` gives as initials the first names `long` spells out, with
+ * the same surname: letter for letter ("CM" / "Carl Michael"), any first name
+ * both spell out the same, or a lone initial for the first of several ("D" /
+ * "Daniel Mikael").
+ */
+const isInitialsOf = (short: PreparedName, long: PreparedName) => {
+  if (!short.initials.some(Boolean)) return false;
+
+  const a = splitName(short);
+  const b = splitName(long);
+  if (!a.given.length || !b.given.some(({ word }) => word)) return false;
+  if (a.surname !== b.surname || a.surname.length < 2) return false;
+
+  if (a.given.length === 1 && !a.given[0].word) {
+    return a.given[0].letter === b.given[0].letter;
+  }
+  if (a.given.length !== b.given.length) return false;
+
+  let expanded = false;
+  for (let index = 0; index < a.given.length; index++) {
+    const [x, y] = [a.given[index], b.given[index]];
+    if (x.letter !== y.letter) return false;
+    if (x.word && y.word && x.word !== y.word) return false;
+    if (!x.word && y.word) expanded = true;
+  }
+  return expanded;
+};
+
+/**
+ * What a profile's first name says of whose it is: the letters of its first
+ * names and the first of them spelled out ("cm carl" for "Carl Michael" and
+ * "Carl-Mikael" alike). Profiles initials fit are one artist when this is the
+ * same for each, so "D Karlsson" fitting Daniel and David is not.
+ */
+const givenKey = ({ names }: Prepared) => {
+  const name = names[0];
+  if (!name) return "";
+
+  const { given } = splitName(name);
+  return `${given.map(({ letter }) => letter).join("")} ${given.find(({ word }) => word)?.word ?? ""}`;
+};
+
+/**
+ * Which of two profiles goes by initials the other spells out: 0 for `x`, 1
+ * for `y`, null for neither.
+ */
+const initialsSide = (x: Prepared, y: Prepared): 0 | 1 | null => {
+  for (const a of x.names) {
+    for (const b of y.names) {
+      if (isInitialsOf(a, b)) return 0;
+      if (isInitialsOf(b, a)) return 1;
+    }
+  }
+  return null;
+};
+
 // --- Slugs -----------------------------------------------------------------
 
 /**
@@ -352,6 +489,8 @@ export const titlesOf = (profile: CandidateProfile) => [
 
 type PreparedName = {
   normal: string;
+  /** Per word, whether it is initials; see `initialsIn`. */
+  initials: boolean[];
   compact: string;
   sorted: string;
   core: string;
@@ -382,10 +521,17 @@ const prepare = (profile: CandidateProfile): Prepared => ({
         .map((title) => {
           const normal = normalizeName(title);
           const words = normal.split(" ");
+          const initials = initialsIn(title);
           return [
             normal,
             {
               normal,
+              // Read off the title as written, which has the capitals; none
+              // if its words fall out differently from the normal name's.
+              initials:
+                initials.length === words.length
+                  ? initials
+                  : words.map(() => false),
               compact: words.join(""),
               sorted: [...words].sort().join(" "),
               core: coreName(title),
@@ -445,6 +591,10 @@ const compare = (x: Prepared, y: Prepared): Reason | null => {
       }
       if (a.words.length > 1 && a.sorted === b.sorted) {
         consider("word-order");
+        continue;
+      }
+      if (isInitialsOf(a, b) || isInitialsOf(b, a)) {
+        consider("initials");
         continue;
       }
 
@@ -515,14 +665,62 @@ export const findDuplicates = (
   }
 
   const matches: Match[] = [];
+  // Initials, by the profile that has them, to the profiles they fit: held
+  // back until every other match is in, to tell whether they fit one artist
+  // or several.
+  const fits = new Map<number, number[]>();
+
   for (const pair of [...pairs].sort((p, q) => p - q)) {
     const i = Math.floor(pair / prepared.length);
     const j = pair % prepared.length;
     const reason = compare(prepared[i], prepared[j]);
     if (!reason) continue;
 
+    if (reason === "initials") {
+      const [short, long] =
+        initialsSide(prepared[i], prepared[j]) === 0 ? [i, j] : [j, i];
+      fits.set(short, [...(fits.get(short) ?? []), long]);
+      continue;
+    }
+
     matches.push({ a: prepared[i].slug, b: prepared[j].slug, reason });
     parent[root(j)] = root(i);
+  }
+
+  // Initials that fit one artist (however many profiles that artist has,
+  // matched already or alike in first name) join that artist's group.
+  // Initials that fit several make a group of their own, so "D Karlsson"
+  // does not make Daniel and David one person. That group is shared by
+  // initials already matched to each other ("CM von Hausswolff" twice).
+  const unsettled: { short: number; matches: Match[] }[] = [];
+  for (const [short, longs] of fits) {
+    const pairsOf = longs.map((long) => ({
+      a: prepared[short].slug,
+      b: prepared[long].slug,
+      reason: "initials" as const,
+    }));
+
+    const oneArtist =
+      new Set(longs.map(root)).size === 1 ||
+      new Set(longs.map((long) => givenKey(prepared[long]))).size === 1;
+
+    if (oneArtist) {
+      matches.push(...pairsOf);
+      for (const long of longs) parent[root(long)] = root(short);
+      continue;
+    }
+
+    unsettled.push({ short, matches: pairsOf });
+  }
+
+  // Keyed once every group is settled, so initials matched to each other
+  // share a group however their matches came in.
+  const ambiguous = new Map<number, Match[]>();
+  for (const { short, matches: pairsOf } of unsettled) {
+    ambiguous.set(root(short), [
+      ...(ambiguous.get(root(short)) ?? []),
+      ...pairsOf,
+    ]);
   }
 
   const indexOf = new Map(prepared.map(({ slug }, index) => [slug, index]));
@@ -542,7 +740,16 @@ export const findDuplicates = (
   const titleOf = (slug: string) =>
     displayTitle(unique[indexOf.get(slug)!], locale);
 
-  const groups = [...byRoot.values()].map((group) => {
+  const ambiguousGroups = [...ambiguous.values()].map(
+    (matches): DuplicateGroup => ({
+      slugs: [],
+      matches,
+      confidence: "possible",
+      ambiguous: true,
+    }),
+  );
+
+  const groups = [...byRoot.values(), ...ambiguousGroups].map((group) => {
     const slugs = new Set(group.matches.flatMap(({ a, b }) => [a, b]));
     return {
       ...group,

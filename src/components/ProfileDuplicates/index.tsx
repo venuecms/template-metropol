@@ -75,6 +75,7 @@ const REASON_LABELS: Record<Reason, string> = {
   slug: "Slug suffix",
   spacing: "Spacing",
   "word-order": "Word order",
+  initials: "Initials",
   spelling: "Spelling",
   variant: "Prefix / suffix / brackets",
   "middle-name": "Middle name",
@@ -85,6 +86,7 @@ const REASON_HINTS: Record<Reason, string> = {
   slug: "One slug is the other with the suffix added when a slug is taken",
   spacing: "Identical once spaces are ignored",
   "word-order": "The same words in a different order",
+  initials: "The same surname, with initials for the first names on one side",
   spelling: "One or two letters apart",
   variant:
     "The same once The, DJ, Trio, Band, a note in brackets like (live) or (SE), etc. are dropped",
@@ -174,7 +176,7 @@ async function ProfileDuplicatesContent({ locale }: { locale: string }) {
 
       <Section
         title="Possible duplicates"
-        description="Close spellings, reordered names, prefixes, suffixes and notes in brackets (The, DJ, Trio, (live), (SE)), or a middle name added. More of these will be different artists."
+        description="Close spellings, reordered names, initials (CM / Carl Michael), prefixes, suffixes and notes in brackets (The, DJ, Trio, (live), (SE)), or a middle name added. More of these will be different artists."
         empty="No possible duplicates found."
       >
         {possible.map((group) => (
@@ -273,6 +275,12 @@ const GroupCard = ({
         ))}
       </div>
       <ul className="flex flex-col gap-1 border-t border-muted pt-3 text-xs text-secondary">
+        {group.ambiguous ? (
+          <li>
+            {[...new Set(group.matches.map(({ a }) => title(a)))].join(", ")}{" "}
+            could be any of these artists, who do not look like each other.
+          </li>
+        ) : null}
         {group.matches.map(({ a, b, reason }) => (
           <li key={`${a}|${b}`} title={REASON_HINTS[reason]}>
             <span className="text-primary">{REASON_LABELS[reason]}</span>:{" "}
