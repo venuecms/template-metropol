@@ -28,8 +28,8 @@ export type Scatter = {
   titleAngle: number;
 };
 
-export const TITLE_INDENT = { min: 1, max: 16 };
-export const TITLE_GAP = { min: -0.5, max: 4 };
+export const TITLE_INDENT = { min: 1, max: 4 };
+export const TITLE_GAP = { min: -0.5, max: 0.5 };
 /** Slight, so a tilted box stays close to where it was placed. */
 export const ANGLE = { min: -0.5, max: 0.5 };
 

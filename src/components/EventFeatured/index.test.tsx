@@ -126,4 +126,43 @@ describe("EventFeatured", () => {
     expect(html).toContain("group-hover:scale-105");
     expect(html).toContain("text-white");
   });
+
+  it("draws a card for the upcoming grid at the card's scale", async () => {
+    const stream = await renderToReadableStream(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <EventFeatured
+          event={featuredEvent("2026-11-28T20:00:00+01:00")}
+          site={site}
+          now={now}
+          siteKey="fylkingen"
+          variant="card"
+        />
+      </NextIntlClientProvider>,
+    );
+    await stream.allReady;
+    const html = await new Response(stream).text();
+
+    expect(html).toContain("aspect-video");
+    expect(html).toContain("[--title-size:var(--sm)]");
+    // The date and title under the picture, not over it: the text comes
+    // after the picture's box closes, and nothing is set absolutely.
+    expect(html.indexOf("A Featured Gig")).toBeGreaterThan(
+      html.indexOf("aspect-video"),
+    );
+    expect(html).not.toMatch(/grain-panel[^"]*absolute/);
+    // 0.625–0.875rem under the picture.
+    const gap = Number(html.match(/padding-top:([\d.]+)rem/)?.[1]);
+    expect(gap).toBeGreaterThanOrEqual(0.625);
+    expect(gap).toBeLessThanOrEqual(0.875);
+    // Each nudged right of the picture's left edge by 0.05–0.125rem.
+    const nudges = [...html.matchAll(/margin-left:([\d.]+)rem/g)].map(
+      ([, rem]) => Number(rem),
+    );
+    expect(nudges).toHaveLength(2);
+    for (const rem of nudges) {
+      expect(rem).toBeGreaterThanOrEqual(0.05);
+      expect(rem).toBeLessThanOrEqual(0.125);
+    }
+    expect(html).toContain('href="/en/events/a-gig"');
+  });
 });

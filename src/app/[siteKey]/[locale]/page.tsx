@@ -2,6 +2,7 @@ import { getLocalizedMetadata } from "@/lib";
 import { Params } from "@/types";
 import { type SearchParams, getSite } from "@venuecms/sdk-next";
 
+import { ImageDitherFilter, scattersText } from "@/components/EventFeatured";
 import { EventsSection } from "@/components/HomePage/EventsSection";
 import { FeaturedEventsSection } from "@/components/HomePage/FeaturedEventsSection";
 import { ProductsSection } from "@/components/HomePage/ProductsSection";
@@ -48,8 +49,11 @@ const Home = async ({
 
   return (
     <>
+      {/* Once for the page: the featured events and the upcoming grid both
+          dither their pictures with it on these sites. */}
+      {scattersText(siteKey) ? <ImageDitherFilter /> : null}
       <FeaturedEventsSection locale={locale} siteKey={siteKey} />
-      <EventsSection />
+      <EventsSection siteKey={siteKey} />
       <ProductsSection />
       <SiteContentSection locale={locale} searchParams={searchParams} />
     </>

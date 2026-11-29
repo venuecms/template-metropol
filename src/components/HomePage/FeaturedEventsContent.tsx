@@ -3,11 +3,7 @@ import { connection } from "next/server";
 
 import { templateConfigOf } from "@/lib/utils/templateConfig";
 
-import {
-  EventFeatured,
-  ImageDitherFilter,
-  scattersText,
-} from "@/components/EventFeatured";
+import { EventFeatured } from "@/components/EventFeatured";
 import { VenueImage } from "@/components/VenueImage";
 
 import {
@@ -67,7 +63,6 @@ export async function FeaturedEventsContent({
       {featuredEvents.length ? (
         // Spaced by the body's side padding, as the gap under each image is.
         <div className="flex flex-col gap-6 pb-16 sm:gap-12">
-          {scattersText(siteKey) ? <ImageDitherFilter /> : null}
           {featuredEvents.map((event, index) => (
             <EventFeatured
               key={event.id}

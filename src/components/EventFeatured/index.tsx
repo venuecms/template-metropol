@@ -15,7 +15,7 @@ import { VenueImage } from "@/components/VenueImage";
 import { formatDateRangeParts, sameDayLabel } from "../utils";
 import { FillScreen } from "./FillScreen";
 import { FitTitle } from "./FitTitle";
-import { type Scatter, scatterFor } from "./scatter";
+import { type Scatter, TITLE_INDENT, scatterFor } from "./scatter";
 
 /**
  * Sites whose featured events set the date and title on the theme's
@@ -43,6 +43,7 @@ export const EventFeatured = ({
   scatterSeed = "",
   first = true,
   siteKey,
+  variant = "screen",
   className,
 }: {
   event: VenueEvent;
@@ -61,6 +62,12 @@ export const EventFeatured = ({
   first?: boolean;
   /** The site being rendered, for the styling only some sites take. */
   siteKey?: string;
+  /**
+   * `screen` fills the screen, as a featured event. `card` is a card in the
+   * homepage's upcoming grid, on the sites that scatter their text: the same
+   * picture at 16:9, with the date and title under it (CardText).
+   */
+  variant?: "screen" | "card";
   className?: string;
 }) => {
   const locale = useLocale();
@@ -108,56 +115,87 @@ export const EventFeatured = ({
     </>
   );
 
+  const scatter = scatterFor(`${event.id}:${scatterSeed}`);
+
+  // The picture, and the screen over it.
+  const picture = (
+    <>
+      {/* Clips the image's hover zoom to the box, and only the image: the
+          scattered date and title may run past its edges. */}
+      <div className="h-full overflow-hidden">
+        {/* Scaled on hover as one with its duotone layer, so the tint grows
+            with the picture; skipped for readers who ask for reduced motion.
+            The sites that scatter their text instead hold the picture still
+            and dither it (ImageDitherFilter). */}
+        <div
+          className={cn(
+            "h-full",
+            boxedText
+              ? "[filter:url(#image-dither)]"
+              : "motion-safe:transition-transform motion-safe:duration-[2000ms] motion-safe:group-hover:scale-105",
+          )}
+        >
+          <VenueImage
+            image={displayImage}
+            aspect="fill"
+            filter
+            // The title is set against the tint, so it stays under the pointer.
+            holdFilter
+            withCredit={false}
+            props={{ sizes: "100vw" }}
+          />
+        </div>
+      </div>
+      {/* A screen over the picture so the title reads against it: black
+          at 50%. */}
+      {showOverlay ? (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 z-10 bg-black/50"
+        />
+      ) : null}
+    </>
+  );
+
+  if (variant === "card") {
+    // The picture at 16:9, with the date and title under it; the whole card
+    // links to the event.
+    return (
+      <div className={className}>
+        <Link
+          href={`/events/${event.slug}`}
+          className="group block motion-safe:animate-slide-up"
+        >
+          <div className="relative aspect-video">{picture}</div>
+          <CardText
+            scatter={scatter}
+            label={label}
+            title={content.title}
+            isCancelled={isCancelled}
+          />
+        </Link>
+      </div>
+    );
+  }
+
   return (
     <FillScreen fromTop={first} className={className}>
       <Link
         href={`/events/${event.slug}`}
         className="group relative block h-full motion-safe:animate-slide-up"
       >
-        {/* Clips the image's hover zoom to the box, and only the image: the
-            scattered date and title may run past its edges. */}
-        <div className="h-full overflow-hidden">
-          {/* Scaled on hover as one with its duotone layer, so the tint grows
-            with the picture; skipped for readers who ask for reduced motion.
-            The sites that scatter their text instead hold the picture still
-            and dither it (ImageDitherFilter). */}
-          <div
-            className={cn(
-              "h-full",
-              boxedText
-                ? "[filter:url(#image-dither)]"
-                : "motion-safe:transition-transform motion-safe:duration-[2000ms] motion-safe:group-hover:scale-105",
-            )}
-          >
-            <VenueImage
-              image={displayImage}
-              aspect="fill"
-              filter
-              // The title is set against the tint, so it stays under the pointer.
-              holdFilter
-              withCredit={false}
-              props={{ sizes: "100vw" }}
-            />
-          </div>
-        </div>
-        {/* A screen over the picture so the title reads against it: black
-            at 50%. */}
-        {showOverlay ? (
-          <div
-            aria-hidden
-            className="pointer-events-none absolute inset-0 z-10 bg-black/50"
-          />
-        ) : null}
+        {picture}
         {boxedText ? (
           <ScatteredText
-            scatter={scatterFor(`${event.id}:${scatterSeed}`)}
+            scatter={scatter}
             label={label}
             title={content.title}
             isCancelled={isCancelled}
           />
         ) : (
           // Over the image, and above its duotone layer. A soft shadow in the
-          // tint keeps the white legible where the picture runs to white itself.
+          // tint keeps the white legible where the picture runs to white
+          // itself.
           <div className="pointer-events-none absolute inset-0 z-10 flex flex-col items-center justify-center gap-4 px-6 text-center text-white [text-shadow:0_1px_16px_color-mix(in_srgb,hsla(var(--tint))_25%,transparent)] lg:gap-6">
             <span className="text-sm">{label}</span>
             <h2
@@ -197,7 +235,7 @@ export const EventFeatured = ({
  * estimate that from the title's length, at about 0.55em a character.
  */
 const ScatteredText = ({
-  scatter: { x, y, titleIndent, titleGap, dateAngle, titleAngle },
+  scatter,
   label,
   title,
   isCancelled,
@@ -207,13 +245,10 @@ const ScatteredText = ({
   title?: string | null;
   isCancelled: boolean;
 }) => {
+  const { x, y, titleIndent, titleGap, dateAngle, titleAngle } = scatter;
   // Capped at a quarter of the screen, so on a phone a long title keeps room
   // beside the indent.
   const indent = `min(${titleIndent}rem, 25vw)`;
-  // The title's room: the area less the indent, at most max-w-5xl (64rem),
-  // less its padding (px-4).
-  const room = `(min(100cqw - ${indent}, 64rem) - 2rem)`;
-  const characters = Math.max(title?.length ?? 0, 1);
 
   return (
     <div className="pointer-events-none absolute -inset-x-6 -inset-y-4 z-10 text-primary [container-type:inline-size] sm:-inset-x-8">
@@ -237,7 +272,11 @@ const ScatteredText = ({
             isCancelled && "line-through",
           )}
           style={{
-            fontSize: `min(var(--title-size), calc(${room} / ${characters * 0.55}))`,
+            // The room: the area less the indent, at most max-w-5xl.
+            fontSize: estimatedTitleSize(
+              `min(100cqw - ${indent}, 64rem)`,
+              title,
+            ),
             marginLeft: indent,
             marginTop: `${titleGap}rem`,
             transform: `rotate(${titleAngle}deg)`,
@@ -246,6 +285,76 @@ const ScatteredText = ({
           {title}
         </FitTitle>
       </div>
+    </div>
+  );
+};
+
+/**
+ * The server render's guess at a one-line title's size, before FitTitle
+ * measures it: its full size (`--title-size`) or, for a long title, its room
+ * less its padding (px-4) shared out at about 0.55em a character, whichever
+ * is smaller. `width` is a CSS length, in terms of the size container
+ * around the title.
+ */
+const estimatedTitleSize = (width: string, title?: string | null) =>
+  `min(var(--title-size), calc((${width} - 2rem) / ${Math.max(title?.length ?? 0, 1) * 0.55}))`;
+
+/**
+ * The date and title under a card's picture in the upcoming grid: the date,
+ * then the title under it, each left-aligned with the picture but for a
+ * small random nudge right, 0.05–0.125rem, `x` picking the date's and `y`
+ * the title's, and 0.75rem under the picture give or take 0.125rem. Each
+ * is tilted slightly, and both are at the `sm` text size, the title on one
+ * line, set smaller where it is too long for the card's width (FitTitle).
+ */
+const CardText = ({
+  scatter: { x, y, titleIndent, dateAngle, titleAngle },
+  label,
+  title,
+  isCancelled,
+}: {
+  scatter: Scatter;
+  label: ReactNode;
+  title?: string | null;
+  isCancelled: boolean;
+}) => {
+  const nudge = (share: number) => `${0.05 + (share / 100) * 0.075}rem`;
+  // The gap under the picture: 0.75rem, give or take 0.125rem. Drawn from
+  // `titleIndent`, which a card has no other use for, taken as a share of
+  // its range.
+  const share =
+    (titleIndent - TITLE_INDENT.min) / (TITLE_INDENT.max - TITLE_INDENT.min);
+  const gap = `${0.625 + share * 0.25}rem`;
+
+  return (
+    <div
+      // A size container, so the title's size can be estimated from its
+      // width on the server.
+      className="flex flex-col items-start text-left text-primary [container-type:inline-size]"
+      style={{ paddingTop: gap }}
+    >
+      <span
+        className="grain-panel whitespace-nowrap px-4 py-2 text-sm"
+        style={{
+          marginLeft: nudge(x),
+          transform: `rotate(${dateAngle}deg)`,
+        }}
+      >
+        {label}
+      </span>
+      <FitTitle
+        className={cn(
+          "grain-panel whitespace-nowrap px-4 py-2 text-sm [--title-size:var(--sm)]",
+          isCancelled && "line-through",
+        )}
+        style={{
+          fontSize: estimatedTitleSize("100cqw", title),
+          marginLeft: nudge(y),
+          transform: `rotate(${titleAngle}deg)`,
+        }}
+      >
+        {title}
+      </FitTitle>
     </div>
   );
 };
