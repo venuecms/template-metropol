@@ -176,6 +176,65 @@ describe("EventFeatured", () => {
     expect(html).toContain('href="/en/events/a-gig"');
   });
 
+  it("shows a card's location across from its date, unless it's the venue's own", async () => {
+    const renderCard = async (isDefault: boolean) => {
+      const stream = await renderToReadableStream(
+        <NextIntlClientProvider locale="en" messages={messages}>
+          <EventFeatured
+            event={featuredEvent("2026-11-28T20:00:00+01:00", {
+              location: {
+                isDefault,
+                localizedContent: [
+                  { siteId, locale: "en", title: "Kulturhuset" },
+                ],
+              },
+            } as unknown as Partial<VenueEvent>)}
+            site={site}
+            now={now}
+            siteKey="fylkingen"
+            variant="card"
+          />
+        </NextIntlClientProvider>,
+      );
+      await stream.allReady;
+
+      return new Response(stream).text();
+    };
+
+    const elsewhere = await renderCard(false);
+    expect(elsewhere).toContain("Kulturhuset");
+    // Nudged in from the right edge by 0.05–0.125rem.
+    const nudge = Number(elsewhere.match(/margin-right:([\d.]+)rem/)?.[1]);
+    expect(nudge).toBeGreaterThanOrEqual(0.05);
+    expect(nudge).toBeLessThanOrEqual(0.125);
+
+    expect(await renderCard(true)).not.toContain("Kulturhuset");
+  });
+
+  it("shows the site's icon in place of the grey fallback, on these sites", async () => {
+    // No image: the featuredEvent default.
+    const html = await render(
+      featuredEvent("2026-11-28T20:00:00+01:00"),
+      now,
+      "fylkingen",
+    );
+
+    expect(html).toContain("url(/icon-fylkingen.svg)");
+    // A clear pixel, not the SDK's grey image, so the icon shows through.
+    expect(html).toContain('src="data:image/gif;base64,R0lGOD');
+    // And no blurred placeholder over it (the SDK still passes its grey
+    // blur along, unused).
+    expect(html).toContain('placeholder="empty"');
+
+    // Other sites keep the SDK's own.
+    const other = await render(
+      featuredEvent("2026-11-28T20:00:00+01:00"),
+      now,
+      "metropol",
+    );
+    expect(other).not.toContain("icon-fylkingen.svg");
+  });
+
   it("strikes a cancelled event's title on its growing text", async () => {
     const html = await render(
       featuredEvent("2026-11-28T20:00:00+01:00", { publishState: "CANCELLED" }),

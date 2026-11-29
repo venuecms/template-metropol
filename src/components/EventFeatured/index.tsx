@@ -126,6 +126,8 @@ export const EventFeatured = ({
       // The title is set against the tint, so it stays under the pointer.
       holdFilter
       withCredit={false}
+      // The site's own icon while the picture loads, or in place of one.
+      fallbackIcon={boxedText ? "/icon-fylkingen.svg" : undefined}
       props={{
         // A card is half the page from `sm` up, as the grid's columns are.
         sizes: variant === "card" ? "(min-width: 640px) 50vw, 100vw" : "100vw",
@@ -203,6 +205,13 @@ export const EventFeatured = ({
             scatter={scatter}
             label={label}
             title={content.title}
+            // Only where it isn't the venue's own, as the listings show it.
+            location={
+              event.location && !event.location.isDefault
+                ? getLocalizedContent(event.location.localizedContent, locale)
+                    .content.title
+                : undefined
+            }
             isCancelled={isCancelled}
           />
         </Link>
@@ -266,15 +275,22 @@ const GrowingText = ({
   children,
   featured = false,
   struck = false,
+  truncate = false,
 }: {
   children: ReactNode;
   /** A featured event's, which grows less, to 100.5%: its text is larger. */
   featured?: boolean;
   struck?: boolean;
+  /**
+   * Cut short with an ellipsis at its box's width. Here rather than on the
+   * box, as an ellipsis doesn't reach into an inline block.
+   */
+  truncate?: boolean;
 }) => (
   <span
     className={cn(
       "inline-block transition-transform duration-1000",
+      truncate && "max-w-full truncate align-top",
       featured
         ? "group-hover/box:scale-[1.005]"
         : "group-hover/box:scale-[1.01]",
@@ -375,21 +391,33 @@ const estimatedTitleSize = (width: string, title?: string | null) =>
 
 /**
  * The date and title under a card's picture in the upcoming grid: the date,
- * then the title under it, each left-aligned with the picture but for a
+ * with the location across from it where it isn't the venue's own (see the
+ * row's comment), then the title under it, each left-aligned with the picture but for a
  * small random nudge right, 0.05–0.125rem, `x` picking the date's and `y`
  * the title's, and 0.75rem under the picture give or take 0.125rem. Each
  * is tilted slightly, and both are at the `sm` text size, the title on one
  * line, set smaller where it is too long for the card's width (FitTitle).
  */
 const CardText = ({
-  scatter: { x, y, titleIndent, dateAngle, titleAngle },
+  scatter: {
+    x,
+    y,
+    titleIndent,
+    dateAngle,
+    titleAngle,
+    locationX,
+    locationAngle,
+  },
   label,
   title,
+  location,
   isCancelled,
 }: {
   scatter: Scatter;
   label: ReactNode;
   title?: string | null;
+  /** The location's name, where the event isn't at the venue's own. */
+  location?: string | null;
   isCancelled: boolean;
 }) => {
   const nudge = (share: number) => `${0.05 + (share / 100) * 0.075}rem`;
@@ -407,15 +435,34 @@ const CardText = ({
       className="flex flex-col items-start text-left text-primary [container-type:inline-size]"
       style={{ paddingTop: gap }}
     >
-      <span
-        className={cn("grain-panel whitespace-nowrap px-4 py-2 text-sm", BOX)}
-        style={{
-          marginLeft: nudge(x),
-          ...tilt(dateAngle),
-        }}
-      >
-        <GrowingText>{label}</GrowingText>
-      </span>
+      {/* The date, and across from it the location, right-aligned and
+          nudged in from the right edge as the date is from the left. A long
+          location is cut short rather than crowd the date. */}
+      <div className="flex w-full items-start justify-between gap-4">
+        <span
+          className={cn(
+            "grain-panel shrink-0 whitespace-nowrap px-4 py-2 text-sm",
+            BOX,
+          )}
+          style={{
+            marginLeft: nudge(x),
+            ...tilt(dateAngle),
+          }}
+        >
+          <GrowingText>{label}</GrowingText>
+        </span>
+        {location ? (
+          <span
+            className={cn("grain-panel min-w-0 px-4 py-2 text-sm", BOX)}
+            style={{
+              marginRight: nudge(locationX),
+              ...tilt(locationAngle),
+            }}
+          >
+            <GrowingText truncate>{location}</GrowingText>
+          </span>
+        ) : null}
+      </div>
       <FitTitle
         className={cn(
           "grain-panel whitespace-nowrap px-4 py-2 text-sm [--title-size:var(--sm)]",

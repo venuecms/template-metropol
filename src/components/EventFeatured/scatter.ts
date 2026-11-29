@@ -26,6 +26,14 @@ export type Scatter = {
   dateAngle: number;
   /** The title's tilt, in degrees, drawn apart from the date's. */
   titleAngle: number;
+  /**
+   * On a card in the upcoming grid (CardText), where in its range the
+   * location's nudge in from the right edge falls, 0–100 in percent, as `x`
+   * and `y` place the date's and title's from the left.
+   */
+  locationX: number;
+  /** The location's tilt on a card, in degrees. */
+  locationAngle: number;
 };
 
 export const TITLE_INDENT = { min: 1, max: 4 };
@@ -65,5 +73,7 @@ export const scatterFor = (seed: string): Scatter => {
     titleGap: between(random, TITLE_GAP),
     dateAngle: between(random, ANGLE),
     titleAngle: between(random, ANGLE),
+    locationX: random() * 100,
+    locationAngle: between(random, ANGLE),
   };
 };
