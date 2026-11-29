@@ -163,6 +163,13 @@ describe("EventFeatured", () => {
       expect(rem).toBeGreaterThanOrEqual(0.05);
       expect(rem).toBeLessThanOrEqual(0.125);
     }
+    // The picture as a 2x2 grid of copies that follows the cursor, the
+    // three repeats hidden from assistive technology.
+    expect(html).toContain("var(--mx,0)");
+    expect(html.match(/<div class="min-h-0"/g)).toHaveLength(4);
+    expect(html.match(/<div class="min-h-0" aria-hidden="true"/g)).toHaveLength(
+      3,
+    );
     expect(html).toContain('href="/en/events/a-gig"');
   });
 });

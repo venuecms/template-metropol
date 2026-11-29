@@ -15,6 +15,7 @@ import { VenueImage } from "@/components/VenueImage";
 import { formatDateRangeParts, sameDayLabel } from "../utils";
 import { FillScreen } from "./FillScreen";
 import { FitTitle } from "./FitTitle";
+import { PointerTrackingCard } from "./PointerTrackingCard";
 import { type Scatter, TITLE_INDENT, scatterFor } from "./scatter";
 
 /**
@@ -117,34 +118,63 @@ export const EventFeatured = ({
 
   const scatter = scatterFor(`${event.id}:${scatterSeed}`);
 
+  const image = (
+    <VenueImage
+      image={displayImage}
+      aspect="fill"
+      filter
+      // The title is set against the tint, so it stays under the pointer.
+      holdFilter
+      withCredit={false}
+      props={{
+        // A card is half the page from `sm` up, as the grid's columns are.
+        sizes: variant === "card" ? "(min-width: 640px) 50vw, 100vw" : "100vw",
+      }}
+    />
+  );
+
   // The picture, and the screen over it.
   const picture = (
     <>
-      {/* Clips the image's hover zoom to the box, and only the image: the
-          scattered date and title may run past its edges. */}
+      {/* Clips the image's hover zoom (or a card's wrap) to the box, and
+          only the image: the scattered date and title may run past its
+          edges. */}
       <div className="h-full overflow-hidden">
-        {/* Scaled on hover as one with its duotone layer, so the tint grows
-            with the picture; skipped for readers who ask for reduced motion.
-            The sites that scatter their text instead hold the picture still
-            and dither it (ImageDitherFilter). */}
-        <div
-          className={cn(
-            "h-full",
-            boxedText
-              ? "[filter:url(#image-dither)]"
-              : "motion-safe:transition-transform motion-safe:duration-[2000ms] motion-safe:group-hover:scale-105",
-          )}
-        >
-          <VenueImage
-            image={displayImage}
-            aspect="fill"
-            filter
-            // The title is set against the tint, so it stays under the pointer.
-            holdFilter
-            withCredit={false}
-            props={{ sizes: "100vw" }}
-          />
-        </div>
+        {variant === "card" ? (
+          // Follows the cursor, wrapping on both axes (PointerTrackingCard
+          // sets --mx and --my): a 2x2 grid of copies, twice the box each
+          // way, shifted left and up by up to one copy. Dithered as it
+          // moves, so the browser filters it once and slides the result;
+          // the dither's dots travel with the picture. Held still for
+          // readers who ask for reduced motion.
+          <div className="grid h-[200%] w-[200%] grid-cols-2 grid-rows-2 [filter:url(#image-dither)] [transform:translate(calc(var(--mx,0)*-50%),calc(var(--my,0)*-50%))] motion-reduce:[transform:none]">
+            {[0, 1, 2, 3].map((copy) => (
+              <div
+                key={copy}
+                className="min-h-0"
+                // The first is the picture; the rest repeat it.
+                aria-hidden={copy > 0 || undefined}
+              >
+                {image}
+              </div>
+            ))}
+          </div>
+        ) : (
+          // Scaled on hover as one with its duotone layer, so the tint grows
+          // with the picture; skipped for readers who ask for reduced
+          // motion. The sites that scatter their text instead hold the
+          // picture still and dither it (ImageDitherFilter).
+          <div
+            className={cn(
+              "h-full",
+              boxedText
+                ? "[filter:url(#image-dither)]"
+                : "motion-safe:transition-transform motion-safe:duration-[2000ms] motion-safe:group-hover:scale-105",
+            )}
+          >
+            {image}
+          </div>
+        )}
       </div>
       {/* A screen over the picture so the title reads against it: black
           at 50%. */}
@@ -166,7 +196,9 @@ export const EventFeatured = ({
           href={`/events/${event.slug}`}
           className="group block motion-safe:animate-slide-up"
         >
-          <div className="relative aspect-video">{picture}</div>
+          <PointerTrackingCard className="relative aspect-video">
+            {picture}
+          </PointerTrackingCard>
           <CardText
             scatter={scatter}
             label={label}
