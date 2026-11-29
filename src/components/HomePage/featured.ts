@@ -24,6 +24,12 @@ export const upcomingEventsQuery = {
 } as const;
 
 /**
+ * Every upcoming event, for "Show All Events" under the grid on the sites
+ * that style it as featured cards: as many as the events page lists.
+ */
+export const allUpcomingEventsQuery = { limit: 60, upcoming: true } as const;
+
+/**
  * The events shown full screen at the top of the homepage: any starting today
  * in the venue's zone come first, in the order they start, promoted out of the
  * upcoming list; then the events marked featured. An event that is both is
