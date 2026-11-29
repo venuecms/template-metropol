@@ -44,11 +44,11 @@ const Home = async ({
   searchParams: Promise<SearchParams>;
 }) => {
   await setupSSR({ params });
-  const { locale } = await params;
+  const { locale, siteKey } = await params;
 
   return (
     <>
-      <FeaturedEventsSection locale={locale} />
+      <FeaturedEventsSection locale={locale} siteKey={siteKey} />
       <EventsSection />
       <ProductsSection />
       <SiteContentSection locale={locale} searchParams={searchParams} />

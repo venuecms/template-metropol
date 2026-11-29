@@ -33,10 +33,10 @@ const featuredEvent = (
     ...overrides,
   }) as unknown as VenueEvent;
 
-const render = async (event: VenueEvent, now?: Date) => {
+const render = async (event: VenueEvent, now?: Date, siteKey?: string) => {
   const stream = await renderToReadableStream(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <EventFeatured event={event} site={site} now={now} />
+      <EventFeatured event={event} site={site} now={now} siteKey={siteKey} />
     </NextIntlClientProvider>,
   );
   await stream.allReady;
@@ -88,5 +88,39 @@ describe("EventFeatured", () => {
 
     expect(html).toContain(">Cancelled<");
     expect(html).not.toContain(">Tonight<");
+  });
+
+  it.each(["demo", "fylkingen"])(
+    "sets the date and title on the background for %s",
+    async (siteKey) => {
+      const html = await render(
+        featuredEvent("2026-11-28T20:00:00+01:00"),
+        now,
+        siteKey,
+      );
+
+      // A panel behind both, not lost to tailwind-merge on the title.
+      expect(html.match(/\bgrain-panel(?![-\w])/g)).toHaveLength(2);
+      expect(html).not.toContain("text-white");
+      // Clickable, so it links to the event where it overhangs the picture.
+      expect(html).toContain("pointer-events-auto");
+      // The picture dithered.
+      expect(html).toContain("[filter:url(#image-dither)]");
+      // Held still on hover.
+      expect(html).not.toContain("group-hover:scale-105");
+    },
+  );
+
+  it("keeps the date and title white over the picture for other sites", async () => {
+    const html = await render(
+      featuredEvent("2026-11-28T20:00:00+01:00"),
+      now,
+      "metropol",
+    );
+
+    expect(html).not.toContain("grain-panel");
+    expect(html).not.toContain("image-dither");
+    expect(html).toContain("group-hover:scale-105");
+    expect(html).toContain("text-white");
   });
 });

@@ -288,3 +288,31 @@ html.darkGreyCM {
     padding-left: 1em;
   }
 }
+
+@layer utilities {
+  /* A panel behind an element's text: the theme's background colour with a
+     fine grain over it. Not named bg-*, so tailwind-merge (cn) does not take
+     it for a background colour and drop it.
+
+     The grain is in the theme's secondary colour so it shows on light and
+     dark schemes alike: a layer behind the text (z-index -1, kept above the
+     element's own background by `isolation`) filled with --secondary and
+     masked by fractal noise from an SVG filter, its red channel taken as
+     opacity at up to 15%, tiled seamlessly at 200px. */
+  .grain-panel {
+    position: relative;
+    isolation: isolate;
+    background-color: hsla(var(--background));
+  }
+
+  .grain-panel::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: hsla(var(--secondary));
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.15 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.15 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}

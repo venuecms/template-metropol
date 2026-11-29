@@ -3,7 +3,11 @@ import { connection } from "next/server";
 
 import { templateConfigOf } from "@/lib/utils/templateConfig";
 
-import { EventFeatured } from "@/components/EventFeatured";
+import {
+  EventFeatured,
+  ImageDitherFilter,
+  scattersText,
+} from "@/components/EventFeatured";
 import { VenueImage } from "@/components/VenueImage";
 
 import {
@@ -12,7 +16,12 @@ import {
   upcomingEventsQuery,
 } from "./featured";
 
-export async function FeaturedEventsContent({ locale }: { locale: string }) {
+export async function FeaturedEventsContent({
+  siteKey,
+}: {
+  locale: string;
+  siteKey: string;
+}) {
   await connection();
 
   const [{ data: featured }, { data: upcoming }, { data: site }] =
@@ -28,6 +37,9 @@ export async function FeaturedEventsContent({ locale }: { locale: string }) {
   // build's: "Today" and "Tonight", and which events are promoted for being
   // today, depend on it.
   const now = new Date();
+  // Also per request, for the same reason: where the scattered date and
+  // title land changes with each page load (BOXED_TEXT_SITES in EventFeatured).
+  const scatterSeed = String(Math.random());
   const featuredEvents = homepageFeaturedEvents({
     featured: featured?.records ?? [],
     upcoming: upcoming?.records ?? [],
@@ -55,13 +67,16 @@ export async function FeaturedEventsContent({ locale }: { locale: string }) {
       {featuredEvents.length ? (
         // Spaced by the body's side padding, as the gap under each image is.
         <div className="flex flex-col gap-6 pb-16 sm:gap-12">
+          {scattersText(siteKey) ? <ImageDitherFilter /> : null}
           {featuredEvents.map((event, index) => (
             <EventFeatured
               key={event.id}
               event={event}
               site={site}
               now={now}
+              scatterSeed={scatterSeed}
               first={index === 0}
+              siteKey={siteKey}
             />
           ))}
         </div>
