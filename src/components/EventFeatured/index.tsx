@@ -4,7 +4,7 @@ import {
   getLocalizedContent,
 } from "@venuecms/sdk-next";
 import { useLocale, useTranslations } from "next-intl";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import { Link } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -246,6 +246,46 @@ export const EventFeatured = ({
 };
 
 /**
+ * A date or title box's slight tilt, as Tailwind's rotation (`--angle`
+ * through `rotate-[…]` in BOX) rather than an inline `transform`.
+ */
+const tilt = (angle: number) => ({ "--angle": `${angle}deg` }) as CSSProperties;
+
+/** A date or title box: tilted (`tilt`), its text growing when hovered. */
+const BOX = "group/box rotate-[var(--angle,0deg)]";
+
+/**
+ * A date or title box's text, which grows to 101% (100.5% on a featured
+ * event) over a second while the box is hovered; the box itself, its
+ * background and tilt stay as they are.
+ *
+ * An inline block, so it can scale. A line-through on the box wouldn't reach
+ * into one, so a cancelled event's title strikes it here (`struck`).
+ */
+const GrowingText = ({
+  children,
+  featured = false,
+  struck = false,
+}: {
+  children: ReactNode;
+  /** A featured event's, which grows less, to 100.5%: its text is larger. */
+  featured?: boolean;
+  struck?: boolean;
+}) => (
+  <span
+    className={cn(
+      "inline-block transition-transform duration-1000",
+      featured
+        ? "group-hover/box:scale-[1.005]"
+        : "group-hover/box:scale-[1.01]",
+      struck && "line-through",
+    )}
+  >
+    {children}
+  </span>
+);
+
+/**
  * The date and title on the theme's background, placed at random over the
  * picture: the date above, the title below it and indented to its right.
  *
@@ -293,15 +333,15 @@ const ScatteredText = ({
         }}
       >
         <span
-          className="grain-panel px-4 py-2 text-sm"
-          style={{ transform: `rotate(${dateAngle}deg)` }}
+          className={cn("grain-panel px-4 py-2 text-sm", BOX)}
+          style={tilt(dateAngle)}
         >
-          {label}
+          <GrowingText featured>{label}</GrowingText>
         </span>
         <FitTitle
           className={cn(
             "grain-panel max-w-5xl whitespace-nowrap px-4 py-2 text-xl [--title-size:var(--xl)] lg:text-xxl lg:[--title-size:var(--xxl)]",
-            isCancelled && "line-through",
+            BOX,
           )}
           style={{
             // The room: the area less the indent, at most max-w-5xl.
@@ -311,10 +351,12 @@ const ScatteredText = ({
             ),
             marginLeft: indent,
             marginTop: `${titleGap}rem`,
-            transform: `rotate(${titleAngle}deg)`,
+            ...tilt(titleAngle),
           }}
         >
-          {title}
+          <GrowingText featured struck={isCancelled}>
+            {title}
+          </GrowingText>
         </FitTitle>
       </div>
     </div>
@@ -366,26 +408,26 @@ const CardText = ({
       style={{ paddingTop: gap }}
     >
       <span
-        className="grain-panel whitespace-nowrap px-4 py-2 text-sm"
+        className={cn("grain-panel whitespace-nowrap px-4 py-2 text-sm", BOX)}
         style={{
           marginLeft: nudge(x),
-          transform: `rotate(${dateAngle}deg)`,
+          ...tilt(dateAngle),
         }}
       >
-        {label}
+        <GrowingText>{label}</GrowingText>
       </span>
       <FitTitle
         className={cn(
           "grain-panel whitespace-nowrap px-4 py-2 text-sm [--title-size:var(--sm)]",
-          isCancelled && "line-through",
+          BOX,
         )}
         style={{
           fontSize: estimatedTitleSize("100cqw", title),
           marginLeft: nudge(y),
-          transform: `rotate(${titleAngle}deg)`,
+          ...tilt(titleAngle),
         }}
       >
-        {title}
+        <GrowingText struck={isCancelled}>{title}</GrowingText>
       </FitTitle>
     </div>
   );

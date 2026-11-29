@@ -170,6 +170,21 @@ describe("EventFeatured", () => {
     expect(html.match(/<div class="min-h-0" aria-hidden="true"/g)).toHaveLength(
       3,
     );
+    // Hovering a box grows its text, not the box.
+    expect(html.match(/group-hover\/box:scale-\[1\.01\]/g)).toHaveLength(2);
+    expect(html).not.toMatch(/grain-panel[^"]*scale-/);
     expect(html).toContain('href="/en/events/a-gig"');
+  });
+
+  it("strikes a cancelled event's title on its growing text", async () => {
+    const html = await render(
+      featuredEvent("2026-11-28T20:00:00+01:00", { publishState: "CANCELLED" }),
+      now,
+      "fylkingen",
+    );
+
+    expect(html).toMatch(/inline-block[^"]*line-through/);
+    // A featured event's text grows less than a card's.
+    expect(html.match(/group-hover\/box:scale-\[1\.005\]/g)).toHaveLength(2);
   });
 });
