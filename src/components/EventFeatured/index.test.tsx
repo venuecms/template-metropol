@@ -106,6 +106,9 @@ describe("EventFeatured", () => {
       expect(html).toContain("pointer-events-auto");
       // The picture dithered.
       expect(html).toContain("[filter:url(#image-dither)]");
+      // The title kept to one line, sized from its length to fit.
+      expect(html).toContain("whitespace-nowrap");
+      expect(html).toMatch(/font-size:min\(var\(--title-size\), calc\(/);
       // Held still on hover.
       expect(html).not.toContain("group-hover:scale-105");
     },

@@ -14,6 +14,7 @@ import { VenueImage } from "@/components/VenueImage";
 
 import { formatDateRangeParts, sameDayLabel } from "../utils";
 import { FillScreen } from "./FillScreen";
+import { FitTitle } from "./FitTitle";
 import { type Scatter, scatterFor } from "./scatter";
 
 /**
@@ -190,6 +191,10 @@ export const EventFeatured = ({
  * The area around the pair lets the pointer through to the picture, but the
  * pair itself takes it, so it links to the event (the card's Link, which it
  * sits inside) even where it overhangs the picture.
+ *
+ * The title stays on one line, set smaller where it is too long to fit
+ * (FitTitle). The area is a size container so the server render can
+ * estimate that from the title's length, at about 0.55em a character.
  */
 const ScatteredText = ({
   scatter: { x, y, titleIndent, titleGap, dateAngle, titleAngle },
@@ -201,40 +206,55 @@ const ScatteredText = ({
   label: ReactNode;
   title?: string | null;
   isCancelled: boolean;
-}) => (
-  <div className="pointer-events-none absolute -inset-x-6 -inset-y-4 z-10 text-primary sm:-inset-x-8">
-    <div
-      className="pointer-events-auto absolute flex w-max max-w-full flex-col items-start text-left"
-      style={{
-        left: `${x}%`,
-        top: `${y}%`,
-        transform: `translate(-${x}%, -${y}%)`,
-      }}
-    >
-      <span
-        className="grain-panel px-4 py-2 text-sm"
-        style={{ transform: `rotate(${dateAngle}deg)` }}
-      >
-        {label}
-      </span>
-      <h2
-        className={cn(
-          "grain-panel max-w-5xl px-4 py-2 text-xl lg:text-xxl",
-          isCancelled && "line-through",
-        )}
+}) => {
+  // Capped at a quarter of the screen, so on a phone a long title keeps room
+  // beside the indent.
+  const indent = `min(${titleIndent}rem, 25vw)`;
+  // The title's room: the area less the indent, at most max-w-5xl (64rem),
+  // less its padding (px-4).
+  const room = `(min(100cqw - ${indent}, 64rem) - 2rem)`;
+  const characters = Math.max(title?.length ?? 0, 1);
+
+  return (
+    <div className="pointer-events-none absolute -inset-x-6 -inset-y-4 z-10 text-primary [container-type:inline-size] sm:-inset-x-8">
+      <div
+        className="pointer-events-auto absolute flex w-max max-w-full flex-col items-start text-left"
         style={{
-          // Capped at a quarter of the screen, so on a phone a long title
-          // keeps room beside the indent.
-          marginLeft: `min(${titleIndent}rem, 25vw)`,
-          marginTop: `${titleGap}rem`,
-          transform: `rotate(${titleAngle}deg)`,
+          left: `${x}%`,
+          top: `${y}%`,
+          transform: `translate(-${x}%, -${y}%)`,
         }}
       >
-        {title}
-      </h2>
+        <span
+          className="grain-panel px-4 py-2 text-sm"
+          style={{ transform: `rotate(${dateAngle}deg)` }}
+        >
+          {label}
+        </span>
+        <FitTitle
+          className={cn(
+            "grain-panel max-w-5xl whitespace-nowrap px-4 py-2 text-xl [--title-size:var(--xl)] lg:text-xxl lg:[--title-size:var(--xxl)]",
+            isCancelled && "line-through",
+          )}
+          style={{
+            fontSize: `min(var(--title-size), calc(${room} / ${characters * 0.55}))`,
+            marginLeft: indent,
+            marginTop: `${titleGap}rem`,
+            transform: `rotate(${titleAngle}deg)`,
+          }}
+        >
+          {title}
+        </FitTitle>
+      </div>
     </div>
-  </div>
-);
+  );
+};
+
+/**
+ * How much of a featured picture is the dithering, 0–1; the rest is the
+ * picture as it was, with its duotone. 1 is the dithering alone.
+ */
+const DITHER_STRENGTH = 0.5;
 
 /** An feColorMatrix that sets alpha to a colour's luminance (Rec. 709). */
 const LUMINANCE_AS_ALPHA =
@@ -351,10 +371,20 @@ export const ImageDitherFilter = () => (
         style={{ floodColor: "hsla(var(--background))" }}
         result="background"
       />
-      <feMerge>
+      <feMerge result="dithered">
         <feMergeNode in="background" />
         <feMergeNode in="primaryDots" />
       </feMerge>
+
+      {/* Blended back with the picture as it was, for a subtler effect:
+          DITHER_STRENGTH of the dithering, the rest the picture. */}
+      <feComposite
+        in="dithered"
+        in2="SourceGraphic"
+        operator="arithmetic"
+        k2={DITHER_STRENGTH}
+        k3={1 - DITHER_STRENGTH}
+      />
     </filter>
   </svg>
 );
