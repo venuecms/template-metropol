@@ -226,6 +226,15 @@ describe("EventFeatured", () => {
     // blur along, unused).
     expect(html).toContain('placeholder="empty"');
 
+    // Demo has its own.
+    const demo = await render(
+      featuredEvent("2026-11-28T20:00:00+01:00"),
+      now,
+      "demo",
+    );
+    expect(demo).toContain("url(/icon-demo.png)");
+    expect(demo).not.toContain("icon-fylkingen.svg");
+
     // Other sites keep the SDK's own.
     const other = await render(
       featuredEvent("2026-11-28T20:00:00+01:00"),

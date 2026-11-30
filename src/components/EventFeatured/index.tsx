@@ -25,6 +25,15 @@ import { type Scatter, TITLE_INDENT, scatterFor } from "./scatter";
  */
 const BOXED_TEXT_SITES = new Set(["demo", "fylkingen"]);
 
+/**
+ * Each site's icon, shown in place of the SDK's grey blur while a picture
+ * loads, or where there is none (VenueImage's `fallbackIcon`).
+ */
+const FALLBACK_ICONS: Record<string, string> = {
+  demo: "/icon-demo.png",
+  fylkingen: "/icon-fylkingen.svg",
+};
+
 export const scattersText = (siteKey?: string) =>
   !!siteKey && BOXED_TEXT_SITES.has(siteKey);
 
@@ -127,7 +136,7 @@ export const EventFeatured = ({
       holdFilter
       withCredit={false}
       // The site's own icon while the picture loads, or in place of one.
-      fallbackIcon={boxedText ? "/icon-fylkingen.svg" : undefined}
+      fallbackIcon={siteKey ? FALLBACK_ICONS[siteKey] : undefined}
       props={{
         // A card is half the page from `sm` up, as the grid's columns are.
         sizes: variant === "card" ? "(min-width: 640px) 50vw, 100vw" : "100vw",
