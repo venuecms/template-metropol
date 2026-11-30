@@ -7,6 +7,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 
+import { scattersText } from "@/components/EventFeatured";
 import {
   contentHandlers,
   detailBodyComponents,
@@ -29,9 +30,12 @@ import { ProfileEventList, ProfileEventListSkeleton } from "./ProfileEventList";
  */
 export const Profile = ({
   profile,
+  siteKey,
   searchParams,
 }: {
   profile: VenueProfile;
+  /** The site being rendered, for the styling only some sites take. */
+  siteKey?: string;
   /**
    * The route's search params, for the pagers on any listing blocks in this
    * content. Only a route segment can read them, so they are passed down.
@@ -99,6 +103,10 @@ export const Profile = ({
             header={t("past_events")}
             slug={profile.slug}
             filter={{ lt: Date.now(), dir: "desc" }}
+            // On the sites that style events as featured cards, the first
+            // three, and the rest behind "Show all past events".
+            initial={scattersText(siteKey) ? 3 : undefined}
+            showAllLabel="show_all_past_events"
           />
         </Suspense>
       </ErrorBoundary>

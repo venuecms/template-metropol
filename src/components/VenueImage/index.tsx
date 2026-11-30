@@ -18,6 +18,10 @@ const ASPECTS = {
 
 export type VenueImageAspect = keyof typeof ASPECTS;
 
+/** A transparent 1x1 GIF, for an image with nothing to show. */
+const CLEAR_PIXEL =
+  "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
+
 /** Marks an image the site-wide duotone filter applies to; see ThemedBody. */
 export const FILTERABLE_IMAGE_CLASS = "venue-image";
 
@@ -35,6 +39,7 @@ export const VenueImage = ({
   filter = false,
   withCredit = true,
   holdFilter = false,
+  fallbackIcon,
 }: {
   className?: string;
   image?: Partial<MediaItem>;
@@ -59,14 +64,44 @@ export const VenueImage = ({
    * holds the tint the text was set against.
    */
   holdFilter?: boolean;
+  /**
+   * An icon shown in place of the SDK's grey blur: centred behind the image
+   * at a quarter of its height while it loads, and alone where there is no
+   * image. A URL, e.g. `/icon-fylkingen.svg`.
+   */
+  fallbackIcon?: string;
 }) => {
-  const img = (
+  const sdkImage = (
     <SdkVenueImage
       className={className}
       image={image}
       aspect={aspect && ASPECTS[aspect]}
-      props={props}
+      props={
+        fallbackIcon
+          ? {
+              ...props,
+              // No blurred placeholder over the icon while loading, and a
+              // clear pixel in place of the SDK's grey image where there's
+              // no image at all, so the icon behind shows through.
+              placeholder: "empty",
+              fallback: { src: CLEAR_PIXEL },
+            }
+          : props
+      }
     />
+  );
+  const img = fallbackIcon ? (
+    <div
+      className={cn(
+        "bg-[length:auto_25%] bg-center bg-no-repeat",
+        aspect === "fill" && "h-full",
+      )}
+      style={{ backgroundImage: `url(${fallbackIcon})` }}
+    >
+      {sdkImage}
+    </div>
+  ) : (
+    sdkImage
   );
 
   return (

@@ -6,11 +6,11 @@ import { EventsError } from "./ErrorFallbacks";
 import { EventsContent } from "./EventsContent";
 import { EventsSkeleton } from "./LoadingSkeletons";
 
-export function EventsSection() {
+export function EventsSection({ siteKey }: { siteKey: string }) {
   return (
     <ErrorBoundary fallback={<EventsError />}>
       <Suspense fallback={<EventsSkeleton />}>
-        <EventsContent />
+        <EventsContent siteKey={siteKey} />
       </Suspense>
     </ErrorBoundary>
   );
