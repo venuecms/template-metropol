@@ -7,9 +7,11 @@
   "events": {
     "upcoming_events": "Kommande evenemang",
     "past_events": "Tidigare evenemang",
+    "past_events_count": "{count, plural, other {# tidigare evenemang}}",
     "see_all_upcoming_events": "se alla kommande evenemang",
     "show_all_events": "Visa alla evenemang",
-    "show_all_past_events": "Visa alla tidigare evenemang",
+    "show_more_past_events": "Visa fler tidigare evenemang",
+    "loading": "Laddar",
     "events": "Evenemang",
     "archive": "Arkiv",
     "cancelled": "Inställt",

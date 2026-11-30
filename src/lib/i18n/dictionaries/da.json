@@ -7,9 +7,11 @@
   "events": {
     "upcoming_events": "Kommende begivenheder",
     "past_events": "Tidligere begivenheder",
+    "past_events_count": "{count, plural, one {# tidligere begivenhed} other {# tidligere begivenheder}}",
     "see_all_upcoming_events": "se alle kommende begivenheder",
     "show_all_events": "Vis alle begivenheder",
-    "show_all_past_events": "Vis alle tidligere begivenheder",
+    "show_more_past_events": "Vis flere tidligere begivenheder",
+    "loading": "Indlæser",
     "events": "Begivenheder",
     "archive": "Arkiv",
     "cancelled": "Aflyst",
