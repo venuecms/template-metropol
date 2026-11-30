@@ -34,7 +34,16 @@ export type Scatter = {
   locationX: number;
   /** The location's tilt on a card, in degrees. */
   locationAngle: number;
+  /**
+   * On a card, the tilts of its title's second and later lines, in degrees,
+   * each its own (the first takes `titleAngle`). A title with more lines
+   * than these starts over from the first of them.
+   */
+  titleLineAngles: number[];
 };
+
+/** How many tilts a card's title lines after its first draw from. */
+export const TITLE_LINE_ANGLES = 7;
 
 export const TITLE_INDENT = { min: 1, max: 4 };
 export const TITLE_GAP = { min: -0.5, max: 0.5 };
@@ -75,5 +84,8 @@ export const scatterFor = (seed: string): Scatter => {
     titleAngle: between(random, ANGLE),
     locationX: random() * 100,
     locationAngle: between(random, ANGLE),
+    titleLineAngles: Array.from({ length: TITLE_LINE_ANGLES }, () =>
+      between(random, ANGLE),
+    ),
   };
 };
