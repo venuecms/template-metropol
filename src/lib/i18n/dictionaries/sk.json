@@ -7,9 +7,11 @@
   "events": {
     "upcoming_events": "Nadchádzajúce podujatia",
     "past_events": "Uplynulé podujatia",
+    "past_events_count": "{count, plural, one {# minulé podujatie} few {# minulé podujatia} other {# minulých podujatí}}",
     "see_all_upcoming_events": "zobraziť všetky nadchádzajúce podujatia",
     "show_all_events": "Zobraziť všetky podujatia",
-    "show_all_past_events": "Zobraziť všetky minulé podujatia",
+    "show_more_past_events": "Zobraziť ďalšie minulé podujatia",
+    "loading": "Načítava sa",
     "events": "Podujatia",
     "archive": "Archív",
     "cancelled": "Zrušené",

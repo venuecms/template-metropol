@@ -15,7 +15,9 @@ import { VenueImage } from "@/components/VenueImage";
 import { formatDateRangeParts, sameDayLabel } from "../utils";
 import { FillScreen } from "./FillScreen";
 import { FitTitle } from "./FitTitle";
+import { BOX, GrowingText, tilt } from "./GrowingText";
 import { PointerTrackingCard } from "./PointerTrackingCard";
+import { WrappedTitle } from "./WrappedTitle";
 import { type Scatter, TITLE_INDENT, scatterFor } from "./scatter";
 
 /**
@@ -264,53 +266,6 @@ export const EventFeatured = ({
 };
 
 /**
- * A date or title box's slight tilt, as Tailwind's rotation (`--angle`
- * through `rotate-[…]` in BOX) rather than an inline `transform`.
- */
-const tilt = (angle: number) => ({ "--angle": `${angle}deg` }) as CSSProperties;
-
-/** A date or title box: tilted (`tilt`), its text growing when hovered. */
-const BOX = "group/box rotate-[var(--angle,0deg)]";
-
-/**
- * A date or title box's text, which grows to 101% (100.5% on a featured
- * event) over a second while the box is hovered; the box itself, its
- * background and tilt stay as they are.
- *
- * An inline block, so it can scale. A line-through on the box wouldn't reach
- * into one, so a cancelled event's title strikes it here (`struck`).
- */
-const GrowingText = ({
-  children,
-  featured = false,
-  struck = false,
-  truncate = false,
-}: {
-  children: ReactNode;
-  /** A featured event's, which grows less, to 100.5%: its text is larger. */
-  featured?: boolean;
-  struck?: boolean;
-  /**
-   * Cut short with an ellipsis at its box's width. Here rather than on the
-   * box, as an ellipsis doesn't reach into an inline block.
-   */
-  truncate?: boolean;
-}) => (
-  <span
-    className={cn(
-      "inline-block transition-transform duration-1000",
-      truncate && "max-w-full truncate align-top",
-      featured
-        ? "group-hover/box:scale-[1.005]"
-        : "group-hover/box:scale-[1.01]",
-      struck && "line-through",
-    )}
-  >
-    {children}
-  </span>
-);
-
-/**
  * The date and title on the theme's background, placed at random over the
  * picture: the date above, the title below it and indented to its right.
  *
@@ -401,11 +356,12 @@ const estimatedTitleSize = (width: string, title?: string | null) =>
 /**
  * The date and title under a card's picture in the upcoming grid: the date,
  * with the location across from it where it isn't the venue's own (see the
- * row's comment), then the title under it, each left-aligned with the picture but for a
- * small random nudge right, 0.05–0.125rem, `x` picking the date's and `y`
- * the title's, and 0.75rem under the picture give or take 0.125rem. Each
- * is tilted slightly, and both are at the `sm` text size, the title on one
- * line, set smaller where it is too long for the card's width (FitTitle).
+ * row's comment), then the title under it, each left-aligned with the
+ * picture but for a small random nudge right, 0.05–0.125rem, `x` picking the
+ * date's and `y` the title's, and 0.75rem under the picture give or take
+ * 0.125rem. All at the `sm` text size and tilted slightly, the title wrapped
+ * to the card's width with each of its lines a box tilted its own way
+ * (WrappedTitle).
  */
 const CardText = ({
   scatter: {
@@ -416,6 +372,7 @@ const CardText = ({
     titleAngle,
     locationX,
     locationAngle,
+    titleLineAngles,
   },
   label,
   title,
@@ -439,9 +396,8 @@ const CardText = ({
 
   return (
     <div
-      // A size container, so the title's size can be estimated from its
-      // width on the server.
-      className="flex flex-col items-start text-left text-primary [container-type:inline-size]"
+      // Relative, for the title's hidden copy it measures its lines in.
+      className="relative flex flex-col items-start text-left text-primary"
       style={{ paddingTop: gap }}
     >
       {/* The date, and across from it the location, right-aligned and
@@ -472,19 +428,14 @@ const CardText = ({
           </span>
         ) : null}
       </div>
-      <FitTitle
-        className={cn(
-          "grain-panel whitespace-nowrap px-4 py-2 text-sm [--title-size:var(--sm)]",
-          BOX,
-        )}
-        style={{
-          fontSize: estimatedTitleSize("100cqw", title),
-          marginLeft: nudge(y),
-          ...tilt(titleAngle),
-        }}
-      >
-        <GrowingText struck={isCancelled}>{title}</GrowingText>
-      </FitTitle>
+      {title ? (
+        <WrappedTitle
+          title={title}
+          angles={[titleAngle, ...titleLineAngles]}
+          indent={nudge(y)}
+          struck={isCancelled}
+        />
+      ) : null}
     </div>
   );
 };

@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { ANGLE, TITLE_GAP, TITLE_INDENT, scatterFor } from "./scatter";
+import {
+  ANGLE,
+  TITLE_GAP,
+  TITLE_INDENT,
+  TITLE_LINE_ANGLES,
+  scatterFor,
+} from "./scatter";
 
 const ids = Array.from({ length: 500 }, (_, i) => `event-${i}`);
 
@@ -59,5 +65,19 @@ describe("scatterFor", () => {
     }
 
     expect(differ).toBe(ids.length);
+  });
+
+  it("tilts each of a card's title lines slightly, each its own way", () => {
+    for (const id of ids) {
+      const { titleAngle, titleLineAngles } = scatterFor(id);
+      const angles = [titleAngle, ...titleLineAngles];
+
+      expect(titleLineAngles).toHaveLength(TITLE_LINE_ANGLES);
+      for (const angle of angles) {
+        expect(angle).toBeGreaterThanOrEqual(ANGLE.min);
+        expect(angle).toBeLessThan(ANGLE.max);
+      }
+      expect(new Set(angles).size).toBe(angles.length);
+    }
   });
 });
