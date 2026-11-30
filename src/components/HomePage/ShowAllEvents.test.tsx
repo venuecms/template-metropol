@@ -26,9 +26,11 @@ describe("ShowAllEvents", () => {
     // In the page already, and hidden: `hidden` wins over the grid's
     // display, which tailwind-merge drops.
     expect(html).toContain('href="/en/events/more"');
-    expect(html).toMatch(/id="more-events" class="grid-cols-2 hidden"/);
+    expect(html).toMatch(/id="([^"]+)" class="grid-cols-2 hidden"/);
     expect(html).toContain("Show All Events");
-    expect(html).toContain('aria-controls="more-events"');
+    // The button names the list it shows.
+    const id = html.match(/id="([^"]+)" class="grid-cols-2 hidden"/)?.[1];
+    expect(html).toContain(`aria-controls="${id}"`);
     expect(html).toContain('aria-expanded="false"');
   });
 });
