@@ -55,6 +55,17 @@ describe("templateConfigOf", () => {
     ).toMatchObject({ featuredOverlayOpacity: 25 });
   });
 
+  it("lifts the logo & icons group too", () => {
+    expect(
+      templateConfigOf(
+        siteWith({
+          logoIcons: { logoScale: 2.25, iconStyle: "Dot Filled" },
+          logoScale: 1,
+        }),
+      ),
+    ).toMatchObject({ logoScale: 2.25, iconStyle: "Dot Filled" });
+  });
+
   it("lifts the related items group too", () => {
     expect(
       templateConfigOf(siteWith({ relatedItems: { relatedArtistsCount: 15 } })),

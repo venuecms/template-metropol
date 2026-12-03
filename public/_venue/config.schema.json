@@ -32,28 +32,27 @@
       "type": "string",
       "enum": ["As typed", "lowercase", "UPPERCASE"],
       "default": "As typed",
-      "description": "Sets the letter case of your text, whatever case it was typed in. Only how it looks changes; the text itself is kept as typed.",
+      "description": "Display only; the text itself is kept as typed.",
       "title": "Text Case"
     },
     "textCaseScope": {
       "type": "string",
       "enum": ["Paragraphs", "All"],
       "default": "Paragraphs",
-      "description": "Which text the Text Case applies to: body paragraphs only, or all text including navigation, links and buttons. Headings have their own setting.",
       "title": "Text Case Applies To"
     },
     "headingCase": {
       "type": "string",
       "enum": ["As typed", "lowercase", "UPPERCASE"],
       "default": "As typed",
-      "description": "Sets the letter case of headings and titles, whatever case they were typed in. Takes priority over Text Case.",
+      "description": "For headings and titles. Takes priority over Text Case.",
       "title": "Heading Case"
     },
     "baseSize": {
       "type": "string",
       "enum": ["Small", "Medium", "Large"],
       "default": "Small",
-      "description": "The size of your body text. Headings and titles grow from it by the Type Scale.",
+      "description": "Body text size. Headings grow from it using the Type Scale set below.",
       "title": "Base Font Size"
     },
     "typeScale": {
@@ -66,35 +65,40 @@
         "Augmented Fourth"
       ],
       "default": "Minor Third",
-      "description": "How much bigger each text size is than the one below it.",
       "title": "Type Scale"
     },
-    "logoScale": {
-      "type": "number",
-      "enum": [1, 1.5, 2.25, 4],
-      "default": 1.5,
-      "description": "The height of your logo, as a multiple of the Base Font Size.",
-      "title": "Logo Scale"
-    },
-    "iconStyle": {
-      "type": "string",
-      "enum": [
-        "None",
-        "Arrow Bottom Right",
-        "Triangle Right",
-        "Dot Filled",
-        "Custom"
-      ],
-      "default": "None",
-      "description": "A small icon set before the details on an event page. Custom uses the SVG uploaded to the site's media as icons/custom.svg, in the Site Icon Color.",
-      "title": "Site Icon Style"
-    },
-    "colorIcon": {
-      "type": "string",
-      "format": "color",
-      "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-      "description": "The color of the Site Icon. Leave empty for red (#FF4646).",
-      "title": "Site Icon Color"
+    "logoIcons": {
+      "type": "object",
+      "title": "Logo & Icons",
+      "properties": {
+        "logoScale": {
+          "type": "number",
+          "enum": [1, 1.5, 2.25, 4],
+          "default": 1.5,
+          "description": "Logo height as a multiple of the base font size.",
+          "title": "Logo Scale"
+        },
+        "iconStyle": {
+          "type": "string",
+          "enum": [
+            "None",
+            "Arrow Bottom Right",
+            "Triangle Right",
+            "Dot Filled",
+            "Custom"
+          ],
+          "default": "None",
+          "description": "Small icon on event elements.",
+          "title": "Site Icon Style"
+        },
+        "colorIcon": {
+          "type": "string",
+          "format": "color",
+          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "Default = #FF4646",
+          "title": "Site Icon Color"
+        }
+      }
     },
     "options": {
       "type": "object",
@@ -121,34 +125,58 @@
           "type": "string",
           "format": "color",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "description": "Used on listing images, and on featured events unless they have their own tint. Leave empty for black at 50% opacity.",
+          "description": "Default = #000 (Black)",
           "title": "Duotone Tint Color"
+        },
+        "listingOverlayOpacity": {
+          "type": "string",
+          "enum": [
+            "5%",
+            "15%",
+            "25%",
+            "35%",
+            "45%",
+            "55%",
+            "65%",
+            "75%",
+            "85%"
+          ],
+          "default": "55%",
+          "title": "Event List Overlay Opacity"
         }
       }
     },
     "featuredEvents": {
       "type": "object",
-      "title": "Featured Events",
+      "title": "Featured Events on Homepage",
       "properties": {
+        "showFeaturedOverlay": {
+          "type": "boolean",
+          "default": true,
+          "title": "Use Overlay"
+        },
         "featuredTint": {
           "type": "string",
           "format": "color",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "description": "The duotone tint on homepage featured event images. Leave empty to use the Duotone Tint Color.",
-          "title": "Featured Event Tint Color"
-        },
-        "showFeaturedOverlay": {
-          "type": "boolean",
-          "default": true,
-          "description": "Darkens homepage featured event images with a black screen, so the date and title read over them",
-          "title": "Featured Event Overlay"
+          "description": "Default = #000 (Black)",
+          "title": "Tint Color"
         },
         "featuredOverlayOpacity": {
-          "type": "integer",
-          "enum": [5, 15, 25, 35, 45, 55, 65, 75, 85],
-          "default": 65,
-          "description": "How dark the Featured Event Overlay is, in percent: higher is darker",
-          "title": "Featured Event Overlay Opacity"
+          "type": "string",
+          "enum": [
+            "5%",
+            "15%",
+            "25%",
+            "35%",
+            "45%",
+            "55%",
+            "65%",
+            "75%",
+            "85%"
+          ],
+          "default": "65%",
+          "title": "Overlay Opacity"
         }
       }
     },
@@ -197,6 +225,7 @@
     "relatedItems": {
       "type": "object",
       "title": "Related Items",
+      "description": "Where items have common events, artists, products or tags they will show at the bottom of the event or artist page.",
       "properties": {
         "showRelatedEvents": {
           "type": "boolean",
@@ -206,14 +235,13 @@
         "showRelatedArtists": {
           "type": "boolean",
           "default": true,
-          "description": "Lists artists who share events, products or tags at the bottom of each artist page",
           "title": "Show Related Artists"
         },
         "relatedArtistsCount": {
           "type": "integer",
           "enum": [5, 10, 15],
           "default": 10,
-          "description": "How many related artists each artist page shows",
+          "description": "Max # of related artists shown",
           "title": "Related Artists Count"
         }
       }

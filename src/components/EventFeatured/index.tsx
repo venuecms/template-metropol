@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from "next-intl";
 
 import { Link } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { featuredOverlayOpacity } from "@/lib/utils/overlay";
 import { templateConfigOf } from "@/lib/utils/templateConfig";
 
 import { hexToHslaComponents } from "@/components/ThemedBody/colors";
@@ -14,7 +15,9 @@ import { VenueImage } from "@/components/VenueImage";
 
 import { formatDateRangeParts, sameDayLabel } from "../utils";
 import { FillScreen } from "./FillScreen";
-import { featuredOverlayOpacity } from "./overlay";
+
+/** #000 as `--tint` components: the featured tint when none is saved. */
+const DEFAULT_FEATURED_TINT = "0, 0%, 0%, 1";
 
 /**
  * A featured event on the homepage: the image filling the screen below the
@@ -55,12 +58,12 @@ export const EventFeatured = ({
   const overlayOpacity = featuredOverlayOpacity(templateConfig);
   // `featuredTint` in the schema's Featured Events group: the duotone tint for
   // these images alone. Set as `--tint` on the card, so the image's tint layer
-  // and the title's shadow both take it; unset or not a hex color, the site's
-  // own tint carries through.
+  // and the title's shadow both take it. Unset or not a hex color, it is
+  // black (#000): the site-wide Duotone Tint Color never reaches these images.
   const featuredTint =
-    typeof templateConfig.featuredTint === "string"
+    (typeof templateConfig.featuredTint === "string"
       ? hexToHslaComponents(templateConfig.featuredTint)
-      : null;
+      : null) ?? DEFAULT_FEATURED_TINT;
   const timeZone = site.timeZone ?? undefined;
   const displayImage =
     event.image ??
@@ -103,11 +106,7 @@ export const EventFeatured = ({
         href={`/events/${event.slug}`}
         // Clips the image's hover zoom to the box.
         className="group relative block h-full overflow-hidden motion-safe:animate-slide-up"
-        style={
-          featuredTint
-            ? ({ "--tint": featuredTint } as React.CSSProperties)
-            : undefined
-        }
+        style={{ "--tint": featuredTint } as React.CSSProperties}
       >
         {/* Scaled as one with its duotone layer, so the tint grows with the
             picture; skipped for readers who ask for reduced motion. */}
