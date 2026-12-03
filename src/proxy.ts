@@ -6,12 +6,51 @@ import { i18nConfig, routing } from "./lib/i18n";
 
 const handleI18nRouting = createMiddleware(routing);
 
+/**
+ * The site a request is for: the site whose custom domain it came in on, or
+ * else its venuecms.com subdomain; the sample site on localhost.
+ */
+const siteKeyOf = async (host: string): Promise<string> => {
+  // check the subdomain which we'll use as a the sitekey
+  const subdomain = host.split(".")[0];
+
+  // check if a custom domain exists (don't bother checking if it's hosted on venuecms.com)
+  const domainSiteKey = /.*venuecms\.com.*/i.test(host)
+    ? undefined
+    : await getSiteKeyByDomain({ domain: host });
+
+  const siteKey = domainSiteKey?.data
+    ? domainSiteKey.data.siteKey
+    : subdomain === "localhost" || subdomain === "venuecms"
+      ? // Use the sample site by default so we can render without a siteKey (but also allow this to work even if you haven't edited this file and simply want to pass in an env var)
+        "sample"
+      : subdomain;
+
+  return siteKey;
+};
+
+/**
+ * Sites with their own favicon, by site key, in public/favicons. The root
+ * layout links every page to /favicon.svg, and a request for it from one of
+ * these sites is served that site's icon; every other site gets
+ * public/favicon.svg.
+ */
+const SITE_FAVICONS = new Set(["metropol-bratislava"]);
+
 export default async function proxy(request: NextRequest) {
   const url = new URL(request.url);
   const host = request.headers.get("host");
 
   if (!host) {
     return NextResponse.rewrite(new URL("/not-found", request.url));
+  }
+
+  if (url.pathname === "/favicon.svg") {
+    const siteKey = await siteKeyOf(host);
+
+    return SITE_FAVICONS.has(siteKey)
+      ? NextResponse.rewrite(new URL(`/favicons/${siteKey}.svg`, request.url))
+      : NextResponse.next();
   }
 
   request.headers.set("Authorization", `Bearer ${process.env.API_KEY}`);
@@ -50,22 +89,7 @@ export default async function proxy(request: NextRequest) {
     return response;
   }
 
-  // SUBDOMAIN ROUTING
-
-  // check the subdomain which we'll use as a the sitekey
-  const subdomain = host.split(".")[0];
-
-  // check if a custom domain exists (don't bother checking if it's hosted on venuecms.com)
-  const domainSiteKey = /.*venuecms\.com.*/i.test(host)
-    ? undefined
-    : await getSiteKeyByDomain({ domain: host });
-
-  const siteKey = domainSiteKey?.data
-    ? domainSiteKey.data.siteKey
-    : subdomain === "localhost" || subdomain === "venuecms"
-      ? // Use the sample site by default so we can render without a siteKey (but also allow this to work even if you haven't edited this file and simply want to pass in an env var)
-        "sample"
-      : subdomain;
+  const siteKey = await siteKeyOf(host);
 
   // rewrite with the sitekey as part of the path for caching and to give access to all sub pages
   const localizedURL = new URL(request.url);
@@ -77,6 +101,7 @@ export default async function proxy(request: NextRequest) {
 export const config = {
   // Match only internationalized pathnames
   matcher: [
+    "/favicon.svg",
     "/(.*rss\\.xml)",
     "/((?!node/|auth/|_next/|_static/|_vercel|_axiom/|media/|[\\w-]+\\.\\w+|.*\\..*).*)",
   ],
