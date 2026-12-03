@@ -36,6 +36,7 @@ export const VenueImage = ({
   withCredit = true,
   withCaption = false,
   holdFilter = false,
+  overlayOpacity,
 }: {
   className?: string;
   image?: Partial<MediaItem>;
@@ -65,6 +66,12 @@ export const VenueImage = ({
    * holds the tint the text was set against.
    */
   holdFilter?: boolean;
+  /**
+   * A black layer over a filtered image, as a percentage from 0 to 100; none
+   * unless given. Like the duotone, it fades away under the pointer unless
+   * the image holds its filter.
+   */
+  overlayOpacity?: number;
 }) => {
   const img = (
     <SdkVenueImage
@@ -89,9 +96,27 @@ export const VenueImage = ({
             // Passes a filled image's height down through the tint's box.
             aspect === "fill" && "h-full",
             holdFilter && HELD_FILTER_CLASS,
+            "group/venue-image",
           )}
         >
           {img}
+          {overlayOpacity ? (
+            <div
+              aria-hidden
+              className={cn(
+                // Above the duotone layer, which is the box's `::after`.
+                "pointer-events-none absolute inset-0 z-10 bg-black opacity-[var(--overlay-opacity)]",
+                "motion-safe:transition-opacity motion-safe:duration-[400ms]",
+                !holdFilter &&
+                  "[@media(hover:hover)]:group-hover/venue-image:opacity-0",
+              )}
+              style={
+                {
+                  "--overlay-opacity": overlayOpacity / 100,
+                } as React.CSSProperties
+              }
+            />
+          ) : null}
         </div>
       ) : (
         img

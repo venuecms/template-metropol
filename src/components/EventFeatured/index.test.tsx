@@ -144,17 +144,26 @@ describe("EventFeatured", () => {
       expect(html).toContain("--tint:0, 100%, 50%, 1");
     });
 
-    it("keeps the site's tint when none is set", async () => {
-      expect(await render(event, now)).not.toContain("--tint:");
+    it("is black when none is set", async () => {
+      expect(await render(event, now)).toContain("--tint:0, 0%, 0%, 1");
     });
 
-    it("ignores a value that is not a hex color", async () => {
+    it("is black, not the site's tint, when only the site's tint is set", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ options: { colorTint: "#ff0000" } }),
+      );
+      expect(html).toContain("--tint:0, 0%, 0%, 1");
+    });
+
+    it("is black for a value that is not a hex color", async () => {
       const html = await render(
         event,
         now,
         siteWithConfig({ featuredEvents: { featuredTint: "red" } }),
       );
-      expect(html).not.toContain("--tint:");
+      expect(html).toContain("--tint:0, 0%, 0%, 1");
     });
   });
 });

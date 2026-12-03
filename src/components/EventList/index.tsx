@@ -4,6 +4,8 @@ import { ReactNode } from "react";
 
 import { Link } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { listingOverlayOpacity } from "@/lib/utils/overlay";
+import { templateConfigOf } from "@/lib/utils/templateConfig";
 
 import { VenueImage, type VenueImageAspect } from "@/components/VenueImage";
 
@@ -105,6 +107,8 @@ export const ListEvent = ({
   const { artists } = event;
   const { content } = getLocalizedContent(event.localizedContent, locale);
   const isCancelled = event.publishState === "CANCELLED";
+  // `listingOverlayOpacity` in public/_venue/config.schema.json's Options.
+  const overlayOpacity = listingOverlayOpacity(templateConfigOf(site));
   const displayImage =
     event.image ??
     event.relations?.parents?.[0]?.image ??
@@ -122,6 +126,7 @@ export const ListEvent = ({
               aspect={imageAspect}
               filter
               withCredit={imageCredit}
+              overlayOpacity={overlayOpacity}
             />
           </Link>
         </div>
