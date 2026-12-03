@@ -9,10 +9,12 @@ import { Link } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { templateConfigOf } from "@/lib/utils/templateConfig";
 
+import { hexToHslaComponents } from "@/components/ThemedBody/colors";
 import { VenueImage } from "@/components/VenueImage";
 
 import { formatDateRangeParts, sameDayLabel } from "../utils";
 import { FillScreen } from "./FillScreen";
+import { featuredOverlayOpacity } from "./overlay";
 
 /**
  * A featured event on the homepage: the image filling the screen below the
@@ -48,7 +50,17 @@ export const EventFeatured = ({
   const isCancelled = event.publishState === "CANCELLED";
   // `showFeaturedOverlay` in public/_venue/config.schema.json. On unless set
   // to `false`, so sites whose config predates the setting keep the overlay.
-  const showOverlay = templateConfigOf(site).showFeaturedOverlay !== false;
+  const templateConfig = templateConfigOf(site);
+  const showOverlay = templateConfig.showFeaturedOverlay !== false;
+  const overlayOpacity = featuredOverlayOpacity(templateConfig);
+  // `featuredTint` in the schema's Featured Events group: the duotone tint for
+  // these images alone. Set as `--tint` on the card, so the image's tint layer
+  // and the title's shadow both take it; unset or not a hex color, the site's
+  // own tint carries through.
+  const featuredTint =
+    typeof templateConfig.featuredTint === "string"
+      ? hexToHslaComponents(templateConfig.featuredTint)
+      : null;
   const timeZone = site.timeZone ?? undefined;
   const displayImage =
     event.image ??
@@ -91,6 +103,11 @@ export const EventFeatured = ({
         href={`/events/${event.slug}`}
         // Clips the image's hover zoom to the box.
         className="group relative block h-full overflow-hidden motion-safe:animate-slide-up"
+        style={
+          featuredTint
+            ? ({ "--tint": featuredTint } as React.CSSProperties)
+            : undefined
+        }
       >
         {/* Scaled as one with its duotone layer, so the tint grows with the
             picture; skipped for readers who ask for reduced motion. */}
@@ -105,12 +122,13 @@ export const EventFeatured = ({
             props={{ sizes: "100vw" }}
           />
         </div>
-        {/* A screen over the picture so the title reads against it: black
-            at 50%. */}
+        {/* A black screen over the picture so the title reads against it,
+            as dark as the site sets it. */}
         {showOverlay ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 z-10 bg-black/50"
+            className="pointer-events-none absolute inset-0 z-10 bg-black"
+            style={{ opacity: overlayOpacity / 100 }}
           />
         ) : null}
         {/* Over the image, and above its duotone layer. A soft shadow in the tint keeps

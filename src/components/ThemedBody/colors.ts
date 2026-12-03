@@ -9,8 +9,8 @@
  *
  * Only variables this template actually renders with belong here. `--overlay`
  * is deliberately absent: every theme declares it, but no component consumes
- * it (the hero and featured event overlays are hardcoded black at 50%), so a
- * picker for it would be a control that does nothing.
+ * it (the featured event overlay is black, at the opacity the Featured Events
+ * group sets), so a picker for it would be a control that does nothing.
  */
 export const THEME_COLOR_VARIABLES = {
   colorBackground: "--background",
