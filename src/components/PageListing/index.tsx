@@ -16,7 +16,6 @@ import {
   pageBodyStyles,
 } from "../ListingBlock";
 import { NewsView } from "../News";
-import { SubPages } from "../Page/SubPages";
 import { hasRenderableContent } from "../utils/pageContent";
 import type { PageListingLayout } from "../utils/pageLayout";
 
@@ -31,14 +30,11 @@ import type { PageListingLayout } from "../utils/pageLayout";
  */
 export const PageListing = ({
   layout,
-  pageId,
   title,
   content,
   searchParams,
 }: {
   layout: PageListingLayout;
-  /** The page's id, whose direct sub-pages stack below its own body. */
-  pageId?: string;
   /** Heads the listing the way its own route does; the shop route has none. */
   title?: string;
   /** The page's own body, which holds the block drawing the records. */
@@ -46,27 +42,12 @@ export const PageListing = ({
   /** The body's listing blocks page themselves off these. */
   searchParams: SearchParams;
 }) => {
-  // An event listing stands alone: its grid is the page, so its sub-pages
-  // keep to their own routes rather than stacking under it.
-  const subPages = (frame?: (sections: ReactNode) => ReactNode) =>
-    pageId && layout !== "events" ? (
-      <SubPages parentId={pageId} searchParams={searchParams} frame={frame} />
-    ) : null;
+  // Sub-pages keep to their own routes rather than stacking under the page:
+  // each is reached from the nav, not by scrolling past this one.
 
   // This view draws the latest article's body; a second would compete with it.
-  // Sub-pages follow in a frame of their own, under the article's right column.
   if (layout === "news") {
-    return (
-      <>
-        <NewsView title={title} searchParams={searchParams} />
-        {subPages((sections) => (
-          <TwoColumnLayout>
-            <ColumnLeft />
-            <ColumnRight>{sections}</ColumnRight>
-          </TwoColumnLayout>
-        ))}
-      </>
-    );
+    return <NewsView title={title} searchParams={searchParams} />;
   }
 
   // The shop and artists frames match their own routes, so a page typed as one
@@ -95,30 +76,21 @@ export const PageListing = ({
     }
   };
 
-  // Without a body, the frame waits on the sub-pages: nothing to draw means no
-  // frame either, or the page is a screenful of padding above an empty column.
+  // Nothing to draw means no frame either, or the page is a screenful of
+  // padding above an empty column.
   if (!content || !hasRenderableContent(content)) {
-    return subPages(frame);
+    return null;
   }
 
   return frame(
-    <>
-      <VenueContent
-        className={pageBodyStyles}
-        content={content}
-        contentStyles={
-          layout === "events" ? eventListPageComponents : contentComponents
-        }
-        components={contentHandlers}
-        searchParams={searchParams}
-      />
-      {/* The shop's section doesn't stack its children, so the sub-pages
-          bring their own spacing there, as they do on /shop itself. */}
-      {layout === "products"
-        ? subPages((sections) => (
-            <div className="flex flex-col gap-12 pt-20">{sections}</div>
-          ))
-        : subPages()}
-    </>,
+    <VenueContent
+      className={pageBodyStyles}
+      content={content}
+      contentStyles={
+        layout === "events" ? eventListPageComponents : contentComponents
+      }
+      components={contentHandlers}
+      searchParams={searchParams}
+    />,
   );
 };
