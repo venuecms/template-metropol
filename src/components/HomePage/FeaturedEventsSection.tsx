@@ -6,17 +6,11 @@ import { FeaturedEventsError } from "./ErrorFallbacks";
 import { FeaturedEventsContent } from "./FeaturedEventsContent";
 import { FeaturedEventsSkeleton } from "./LoadingSkeletons";
 
-export function FeaturedEventsSection({
-  locale,
-  siteKey,
-}: {
-  locale: string;
-  siteKey: string;
-}) {
+export function FeaturedEventsSection({ locale }: { locale: string }) {
   return (
     <ErrorBoundary fallback={<FeaturedEventsError />}>
       <Suspense fallback={<FeaturedEventsSkeleton />}>
-        <FeaturedEventsContent locale={locale} siteKey={siteKey} />
+        <FeaturedEventsContent locale={locale} />
       </Suspense>
     </ErrorBoundary>
   );

@@ -23,7 +23,7 @@ const ArtistPage = async ({
   // sits too deep inside the content to ask for the URL it is being paged by.
   searchParams: Promise<SearchParams>;
 }) => {
-  const { slug, siteKey } = await params;
+  const { slug } = await params;
   await setupSSR({ params });
 
   const [{ data: profile }, { data: site }] = await Promise.all([
@@ -37,11 +37,7 @@ const ArtistPage = async ({
 
   return (
     <>
-      <Profile
-        profile={profile}
-        siteKey={siteKey}
-        searchParams={await searchParams}
-      />
+      <Profile profile={profile} searchParams={await searchParams} />
       {site && showsRelatedArtists(site) ? (
         // Its own boundary: the related grid fetches more records, and the
         // artist's page should not wait on them — nor fail with them.
