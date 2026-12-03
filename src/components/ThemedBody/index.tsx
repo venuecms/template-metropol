@@ -20,9 +20,11 @@ import { templateConfigOf } from "@/lib/utils/templateConfig";
 import {
   FILTERABLE_IMAGE_CLASS,
   HELD_FILTER_CLASS,
+  IMAGE_FALLBACK_CLASS,
 } from "@/components/VenueImage";
 
 import { buildThemeColorOverrideCss } from "./colors";
+import { buildImageFallbackCss } from "./imageFallback";
 import { buildLogoScaleCss } from "./logoScale";
 import { buildTextCaseCss } from "./textCase";
 import { themeIdOf } from "./theme";
@@ -136,8 +138,12 @@ const ThemeFonts = {
  * towards white, so the effect suits light themes; on a dark one the
  * highlights still come out white rather than the theme's background.
  */
-const duotoneCss = (selector: string, fadeOnHover: boolean) => `
-  ${selector} img { filter: grayscale(1) contrast(1.1); }
+const duotoneCss = (selector: string, fadeOnHover: boolean) => {
+  // A site's stand-in for a missing image takes the filter like the image.
+  const pictures = `${selector} :is(img, .${IMAGE_FALLBACK_CLASS})`;
+
+  return `
+  ${pictures} { filter: grayscale(1) contrast(1.1); }
   ${selector}::after {
     content: "";
     position: absolute;
@@ -149,16 +155,17 @@ const duotoneCss = (selector: string, fadeOnHover: boolean) => `
     fadeOnHover
       ? `
   @media (hover: hover) {
-    ${selector}:hover img { filter: none; }
+    ${selector}:hover :is(img, .${IMAGE_FALLBACK_CLASS}) { filter: none; }
     ${selector}:hover::after { opacity: 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    ${selector} img { transition: filter 400ms ease; }
+    ${pictures} { transition: filter 400ms ease; }
     ${selector}::after { transition: opacity 400ms ease; }
   }`
       : ""
   }
 `;
+};
 
 /** Listing images: every filtered image that doesn't hold its filter. */
 const imageDuotoneCss = duotoneCss(
@@ -171,7 +178,14 @@ const featuredTintCss = duotoneCss(
   `.${FILTERABLE_IMAGE_CLASS}.${HELD_FILTER_CLASS}`,
   false,
 );
-export const ThemedBody = async ({ children }: { children: ReactNode }) => {
+export const ThemedBody = async ({
+  children,
+  siteKey,
+}: {
+  children: ReactNode;
+  /** The site being rendered, from the route; picks its image fallback. */
+  siteKey?: string;
+}) => {
   const { data: site } = await getSite();
 
   const templateConfig = templateConfigOf(site);
@@ -188,6 +202,7 @@ export const ThemedBody = async ({ children }: { children: ReactNode }) => {
   const textCaseCss = buildTextCaseCss(templateConfig);
   const typeScaleCss = buildTypeScaleCss(templateConfig);
   const logoScaleCss = buildLogoScaleCss(templateConfig);
+  const imageFallbackCss = buildImageFallbackCss(siteKey);
   // Unset or unknown takes Questrial, the schema default. The "default"
   // option is a saved choice of its own: Schibsted Grotesk.
   const fontStyle =
@@ -225,6 +240,11 @@ export const ThemedBody = async ({ children }: { children: ReactNode }) => {
       {imageDuotone && (
         <style href="venue-image-duotone" precedence="high">
           {imageDuotoneCss}
+        </style>
+      )}
+      {imageFallbackCss && (
+        <style href="venue-image-fallback" precedence="high">
+          {imageFallbackCss}
         </style>
       )}
       <style href="venue-featured-tint" precedence="high">

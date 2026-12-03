@@ -37,7 +37,7 @@ const LayoutContent = async ({
               <NavigationProgress />
             </Suspense>
             <Suspense fallback={<Loading />}>
-              <ThemedBody>
+              <ThemedBody siteKey={siteKey}>
                 <SiteHeader />
                 <SearchResultsLayout>{children}</SearchResultsLayout>
                 <Footer />
