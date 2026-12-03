@@ -98,29 +98,15 @@ export const Profile = ({
         </Suspense>
       </ErrorBoundary>
       <ErrorBoundary fallback={null}>
-        {/* On those sites, cards while they load, as there is no knowing
-            whether there are any until they have: the profile doesn't say. */}
-        <Suspense
-          fallback={
-            scattersText(siteKey) ? (
-              <ProfileEventListSkeleton numElements={3} />
-            ) : null
-          }
-        >
+        <Suspense fallback={null}>
           <ProfileEventList
-            // With how many in all on those sites, as only some show at first.
-            header={
-              scattersText(siteKey)
-                ? (count) => t("past_events_count", { count })
-                : t("past_events")
-            }
+            header={t("past_events")}
             slug={profile.slug}
             filter={{ lt: Date.now(), dir: "desc" }}
             // On the sites that style events as featured cards, the first
-            // three, and the rest behind "Show more past events", a page
-            // at a time.
+            // three, and the rest behind "Show all past events".
             initial={scattersText(siteKey) ? 3 : undefined}
-            siteKey={siteKey}
+            showAllLabel="show_all_past_events"
           />
         </Suspense>
       </ErrorBoundary>

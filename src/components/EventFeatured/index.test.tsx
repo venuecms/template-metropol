@@ -143,10 +143,7 @@ describe("EventFeatured", () => {
     const html = await new Response(stream).text();
 
     expect(html).toContain("aspect-video");
-    // The title wraps rather than shrinking to one line: until the browser
-    // finds its lines, one box, then a box a line (WrappedTitle).
-    expect(html).not.toContain("--title-size");
-    expect(html).toMatch(/<h2 class="group\/box[^"]*flex-col/);
+    expect(html).toContain("[--title-size:var(--sm)]");
     // The date and title under the picture, not over it: the text comes
     // after the picture's box closes, and nothing is set absolutely.
     expect(html.indexOf("A Featured Gig")).toBeGreaterThan(

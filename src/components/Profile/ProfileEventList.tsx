@@ -2,48 +2,31 @@ import { getProfileEvents, getSite } from "@venuecms/sdk-next";
 import { connection } from "next/server";
 
 import { EventsGrid } from "@/components/EventList";
+import { ShowAllEvents } from "@/components/HomePage/ShowAllEvents";
+import { Skeleton } from "@/components/ui/Input/Skeleton";
 
-import { EventsGridSkeleton, TextLine } from "./EventsGridSkeleton";
-import { MoreProfileEvents } from "./MoreProfileEvents";
-import { PROFILE_EVENTS_PAGE, type ProfileEventsFilter } from "./profileEvents";
-
-/**
- * An artist's upcoming or past events, in the homepage's grid.
- *
- * Given `initial` and `siteKey`, only that many load with the page, the
- * quicker for it, and the rest follow a page at a time behind "Show more past
- * events" (MoreProfileEvents), fetched ahead once the page has loaded.
- * Otherwise the first PROFILE_EVENTS_PAGE load with it, and the list stops
- * there.
- */
 export const ProfileEventList = async ({
   header,
   slug,
   filter,
   initial,
-  siteKey,
+  showAllLabel,
 }: {
-  /**
-   * The list's heading, or, to say how many events there are in all, a
-   * function giving it from that number.
-   */
-  header: string | ((count: number) => string);
+  header: string;
   slug: string;
-  filter?: ProfileEventsFilter;
-  /** How many events to load with the page, the rest behind a button. */
+  filter?: { upcoming?: boolean; lt?: number; dir?: "asc" | "desc" };
+  /**
+   * How many events to show at first, the rest behind a button to show them
+   * all (ShowAllEvents). All of them when not given.
+   */
   initial?: number;
-  /** The site, for loading the rest (MoreProfileEvents). */
-  siteKey?: string;
+  /** That button's text, by its key in the `events` messages. */
+  showAllLabel?: "show_all_events" | "show_all_past_events";
 }) => {
   await connection();
 
-  const paged = initial !== undefined && !!siteKey;
   const [{ data: events }, { data: site }] = await Promise.all([
-    getProfileEvents({
-      slug,
-      limit: paged ? initial : PROFILE_EVENTS_PAGE,
-      ...filter,
-    }),
+    getProfileEvents({ slug, limit: 60, ...filter }),
     getSite(),
   ]);
 
@@ -52,29 +35,20 @@ export const ProfileEventList = async ({
   }
 
   const records = events?.records ?? [];
-  // How many in all, where the API says: without, as many as came.
-  const count = events?.count ?? records.length;
+  const shown = initial === undefined ? records : records.slice(0, initial);
+  const more = records.slice(shown.length);
 
   return records.length ? (
     <div className="flex flex-col gap-6">
-      <h2 className="m-0 py-0 text-sm text-primary">
-        {typeof header === "string" ? header : header(count)}
-      </h2>
+      <h2 className="m-0 py-0 text-sm text-primary">{header}</h2>
       {/* The homepage's grid, so an artist's events look as they do there;
           the rest continue it, spaced as its rows are. */}
       <div className="flex flex-col gap-4">
-        <EventsGrid events={records} site={site} />
-        {paged && count > records.length ? (
-          <MoreProfileEvents
-            siteKey={siteKey}
-            slug={slug}
-            filter={filter ?? {}}
-            // The first page of the rest is the API's first, less the events
-            // already shown.
-            page={0}
-            skip={records.length}
-            count={events?.count}
-          />
+        <EventsGrid events={shown} site={site} />
+        {more.length ? (
+          <ShowAllEvents label={showAllLabel}>
+            <EventsGrid events={more} site={site} />
+          </ShowAllEvents>
         ) : null}
       </div>
     </div>
@@ -88,11 +62,17 @@ export const ProfileEventListSkeleton = ({
 }) => {
   return (
     <div className="flex flex-col gap-6">
-      {/* The heading's line, at its size. */}
-      <div className="text-sm">
-        <TextLine className="w-1/4" />
+      <Skeleton className="w-1/4" />
+      {/* Mirrors EventsGrid: image, date and title, three across. */}
+      <div className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+        {Array.from({ length: numElements }).map((_, index) => (
+          <div key={index} className="flex flex-col gap-2 pb-8">
+            <Skeleton className="aspect-video w-full" />
+            <Skeleton className="w-1/3" />
+            <Skeleton className="w-3/4" />
+          </div>
+        ))}
       </div>
-      <EventsGridSkeleton numElements={numElements} />
     </div>
   );
 };

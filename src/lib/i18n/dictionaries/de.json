@@ -7,11 +7,9 @@
   "events": {
     "upcoming_events": "Kommende Veranstaltungen",
     "past_events": "Vergangene Veranstaltungen",
-    "past_events_count": "{count, plural, one {# vergangene Veranstaltung} other {# vergangene Veranstaltungen}}",
     "see_all_upcoming_events": "alle kommenden Veranstaltungen anzeigen",
     "show_all_events": "Alle Veranstaltungen anzeigen",
-    "show_more_past_events": "Weitere vergangene Veranstaltungen anzeigen",
-    "loading": "Wird geladen",
+    "show_all_past_events": "Alle vergangenen Veranstaltungen anzeigen",
     "events": "Veranstaltungen",
     "archive": "Archiv",
     "cancelled": "Abgesagt",

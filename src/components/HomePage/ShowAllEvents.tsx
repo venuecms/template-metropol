@@ -6,8 +6,8 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * The rest of the homepage's upcoming events, under its grid, behind a "Show
- * All Events" button: rendered with the page but hidden until it is pressed,
+ * The rest of a list of events, under its grid, behind a "Show All Events"
+ * button (the homepage's upcoming events, an artist's past ones): rendered with the page but hidden until it is pressed,
  * then shown in place and the button gone.
  *
  * Rendered up front rather than fetched on the press, so showing them is
@@ -20,11 +20,14 @@ import { cn } from "@/lib/utils";
 export const ShowAllEvents = ({
   children,
   className,
+  label = "show_all_events",
 }: {
   /** The events beyond the grid, laid out as the grid is. */
   children: ReactNode;
   /** The grid's classes, so the rest continue it, where they are its cards. */
   className?: string;
+  /** The button's text, by its key in the `events` messages. */
+  label?: "show_all_events" | "show_all_past_events";
 }) => {
   const t = useTranslations("events");
   const [shown, setShown] = useState(false);
@@ -32,15 +35,8 @@ export const ShowAllEvents = ({
   // Its own, so the button names the right list wherever there are two.
   const id = useId();
 
-  // Set by the press, so focus moves once, then. Not on `shown` alone: Next
-  // re-runs effects when it refreshes the page (after a server action, say,
-  // MoreProfileEvents'), which would pull focus, and the scroll, back here.
-  const pressed = useRef(false);
-
   useEffect(() => {
-    if (!shown || !pressed.current) return;
-    pressed.current = false;
-    rest.current?.querySelector("a")?.focus();
+    if (shown) rest.current?.querySelector("a")?.focus();
   }, [shown]);
 
   return (
@@ -59,13 +55,10 @@ export const ShowAllEvents = ({
           type="button"
           aria-controls={id}
           aria-expanded={false}
-          onClick={() => {
-            pressed.current = true;
-            setShown(true);
-          }}
+          onClick={() => setShown(true)}
           className="grain-panel self-start px-4 py-2 text-sm text-primary hover:brightness-110"
         >
-          {t("show_all_events")}
+          {t(label)}
         </button>
       )}
     </>
