@@ -56,6 +56,9 @@ export const EventFeatured = ({
   const templateConfig = templateConfigOf(site);
   const showOverlay = templateConfig.showFeaturedOverlay !== false;
   const overlayOpacity = featuredOverlayOpacity(templateConfig);
+  // `featuredDuotone` in the same group: the duotone on these images, apart
+  // from the listing images' own setting. On unless set to `false`.
+  const duotone = templateConfig.featuredDuotone !== false;
   // `featuredTint` in the schema's Featured Events group: the duotone tint for
   // these images alone. Set as `--tint` on the card, so the image's tint layer
   // and the title's shadow both take it. Unset or not a hex color, it is
@@ -114,7 +117,7 @@ export const EventFeatured = ({
           <VenueImage
             image={displayImage}
             aspect="fill"
-            filter
+            filter={duotone}
             // The title is set against the tint, so it stays under the pointer.
             holdFilter
             withCredit={false}
