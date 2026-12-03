@@ -60,9 +60,9 @@ export const EventFeatured = ({
   // from the listing images' own setting. On unless set to `false`.
   const duotone = templateConfig.featuredDuotone !== false;
   // `featuredTint` in the schema's Featured Events group: the duotone tint for
-  // these images alone. Set as `--tint` on the card, so the image's tint layer
-  // and the title's shadow both take it. Unset or not a hex color, it is
-  // black (#000): the site-wide Duotone Tint Color never reaches these images.
+  // these images and their overlay. Set as `--tint` on the card, so the image's
+  // tint layer, the overlay and the title's shadow all take it. Unset or not a
+  // hex color, it is black (#000): the site-wide Duotone Tint Color never reaches these images.
   const featuredTint =
     (typeof templateConfig.featuredTint === "string"
       ? hexToHslaComponents(templateConfig.featuredTint)
@@ -124,12 +124,12 @@ export const EventFeatured = ({
             props={{ sizes: "100vw" }}
           />
         </div>
-        {/* A black screen over the picture so the title reads against it,
-            as dark as the site sets it. */}
+        {/* A screen in the tint over the picture so the title reads against
+            it, as strong as the site sets it. Black when no tint is saved. */}
         {showOverlay ? (
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-0 z-10 bg-black"
+            className="pointer-events-none absolute inset-0 z-10 bg-[hsla(var(--tint))]"
             style={{ opacity: overlayOpacity / 100 }}
           />
         ) : null}

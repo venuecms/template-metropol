@@ -118,7 +118,7 @@ describe("EventFeatured", () => {
         now,
         siteWithConfig({ featuredEvents: { showFeaturedOverlay: false } }),
       );
-      expect(html).not.toContain("bg-black");
+      expect(html).not.toContain("bg-[hsla(var(--tint))]");
     });
 
     // Where a site saved it before the Featured Events group existed.
@@ -128,7 +128,7 @@ describe("EventFeatured", () => {
         now,
         siteWithConfig({ options: { showFeaturedOverlay: false } }),
       );
-      expect(html).not.toContain("bg-black");
+      expect(html).not.toContain("bg-[hsla(var(--tint))]");
     });
   });
 
