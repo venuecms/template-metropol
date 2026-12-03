@@ -128,8 +128,9 @@ const ThemeFonts = {
  *   it back to full color — only where a pointer can hover, so a tap on a
  *   touch screen doesn't leave it stuck in color.
  * - Images marked with VenueImage's `holdFilter`: homepage featured events,
- *   with text set over them. Always tinted, in their own section's Tint
- *   Color, and held on hover; the listing setting never reaches them.
+ *   with text set over them. Tinted unless their section's Duotone Image is
+ *   off, in its Overlay Color, and held on hover; the listing setting never
+ *   reaches them.
  *
  * Fades are skipped for readers who ask for reduced motion. Screen lightens
  * towards white, so the effect suits light themes; on a dark one the
