@@ -33,10 +33,16 @@ const featuredEvent = (
     ...overrides,
   }) as unknown as VenueEvent;
 
-const render = async (event: VenueEvent, now?: Date) => {
+const siteWithConfig = (config: Record<string, unknown>): Site =>
+  ({
+    ...site,
+    settings: { publicSite: { template: { config } } },
+  }) as unknown as Site;
+
+const render = async (event: VenueEvent, now?: Date, onSite: Site = site) => {
   const stream = await renderToReadableStream(
     <NextIntlClientProvider locale="en" messages={messages}>
-      <EventFeatured event={event} site={site} now={now} />
+      <EventFeatured event={event} site={onSite} now={now} />
     </NextIntlClientProvider>,
   );
   await stream.allReady;
@@ -88,5 +94,67 @@ describe("EventFeatured", () => {
 
     expect(html).toContain(">Cancelled<");
     expect(html).not.toContain(">Tonight<");
+  });
+
+  describe("overlay", () => {
+    const event = featuredEvent("2026-11-28T20:00:00+01:00");
+
+    it("darkens at the default opacity when unset", async () => {
+      expect(await render(event, now)).toContain("opacity:0.65");
+    });
+
+    it("darkens as much as the site sets", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ featuredEvents: { featuredOverlayOpacity: 75 } }),
+      );
+      expect(html).toContain("opacity:0.75");
+    });
+
+    it("is left out when switched off", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ featuredEvents: { showFeaturedOverlay: false } }),
+      );
+      expect(html).not.toContain("bg-black");
+    });
+
+    // Where a site saved it before the Featured Events group existed.
+    it("still reads the switch from the options group", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ options: { showFeaturedOverlay: false } }),
+      );
+      expect(html).not.toContain("bg-black");
+    });
+  });
+
+  describe("tint", () => {
+    const event = featuredEvent("2026-11-28T20:00:00+01:00");
+
+    it("takes the featured tint when one is set", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ featuredEvents: { featuredTint: "#ff0000" } }),
+      );
+      expect(html).toContain("--tint:0, 100%, 50%, 1");
+    });
+
+    it("keeps the site's tint when none is set", async () => {
+      expect(await render(event, now)).not.toContain("--tint:");
+    });
+
+    it("ignores a value that is not a hex color", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ featuredEvents: { featuredTint: "red" } }),
+      );
+      expect(html).not.toContain("--tint:");
+    });
   });
 });

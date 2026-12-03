@@ -47,6 +47,20 @@ describe("templateConfigOf", () => {
     ).toMatchObject({ colorPrimary: "#ff0000" });
   });
 
+  it("lifts the featured events group too", () => {
+    expect(
+      templateConfigOf(
+        siteWith({ featuredEvents: { featuredOverlayOpacity: 25 } }),
+      ),
+    ).toMatchObject({ featuredOverlayOpacity: 25 });
+  });
+
+  it("lifts the related items group too", () => {
+    expect(
+      templateConfigOf(siteWith({ relatedItems: { relatedArtistsCount: 15 } })),
+    ).toMatchObject({ relatedArtistsCount: 15 });
+  });
+
   // Saved before the setting moved into the group.
   it("keeps a setting still saved at the top level", () => {
     expect(templateConfigOf(siteWith({ showSearch: true }))).toMatchObject({
