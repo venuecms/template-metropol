@@ -27,6 +27,17 @@ export const FILTERABLE_IMAGE_CLASS = "venue-image";
  */
 export const HELD_FILTER_CLASS = "venue-image-held";
 
+/**
+ * Wraps an image with an aspect, so a site's stand-in can sit behind it: the
+ * fallback layer, `IMAGE_FALLBACK_CLASS`, shows while the image loads and in
+ * place of a missing one. The layer is empty and invisible unless the site
+ * has a fallback; see ThemedBody/imageFallback.
+ */
+export const IMAGE_FRAME_CLASS = "venue-fallback-frame";
+export const IMAGE_FALLBACK_CLASS = "venue-fallback";
+/** Set on the frame when the record has no image to show. */
+export const MISSING_IMAGE_ATTR = "data-missing-image";
+
 export const VenueImage = ({
   className,
   image,
@@ -73,13 +84,39 @@ export const VenueImage = ({
    */
   overlayOpacity?: number;
 }) => {
-  const img = (
+  const sdkImg = (
     <SdkVenueImage
       className={className}
       image={image}
       aspect={aspect && ASPECTS[aspect]}
       props={props}
     />
+  );
+
+  // Without an aspect the SDK draws nothing for a missing image and no
+  // placeholder while one loads, so there is nothing for a fallback to stand
+  // in for.
+  const img = aspect ? (
+    <div
+      className={cn(
+        IMAGE_FRAME_CLASS,
+        "relative",
+        aspect === "fill" && "h-full",
+      )}
+      {...{ [MISSING_IMAGE_ATTR]: image?.url ? undefined : "" }}
+    >
+      {/* Before the image, so the image paints over it once loaded. */}
+      <div
+        aria-hidden
+        className={cn(
+          IMAGE_FALLBACK_CLASS,
+          "pointer-events-none absolute inset-0",
+        )}
+      />
+      {sdkImg}
+    </div>
+  ) : (
+    sdkImg
   );
 
   const caption = withCaption ? image?.caption?.trim() : undefined;
