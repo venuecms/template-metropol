@@ -12,12 +12,7 @@ import {
   upcomingEventsQuery,
 } from "./featured";
 
-export async function FeaturedEventsContent({
-  siteKey,
-}: {
-  locale: string;
-  siteKey: string;
-}) {
+export async function FeaturedEventsContent({ locale }: { locale: string }) {
   await connection();
 
   const [{ data: featured }, { data: upcoming }, { data: site }] =
@@ -33,9 +28,6 @@ export async function FeaturedEventsContent({
   // build's: "Today" and "Tonight", and which events are promoted for being
   // today, depend on it.
   const now = new Date();
-  // Also per request, for the same reason: where the scattered date and
-  // title land changes with each page load (BOXED_TEXT_SITES in EventFeatured).
-  const scatterSeed = String(Math.random());
   const featuredEvents = homepageFeaturedEvents({
     featured: featured?.records ?? [],
     upcoming: upcoming?.records ?? [],
@@ -69,9 +61,7 @@ export async function FeaturedEventsContent({
               event={event}
               site={site}
               now={now}
-              scatterSeed={scatterSeed}
               first={index === 0}
-              siteKey={siteKey}
             />
           ))}
         </div>
