@@ -17,7 +17,9 @@ describe("buildImageFallbackCss", () => {
     expect(css).toContain("rgb(11, 97, 217)");
     // Pulses while an image loads, but not in place of a missing one.
     expect(css).toMatch(
-      /:not\(\[data-missing-image\]\) \.venue-fallback \{\s*animation/,
+      /:not\(\[data-missing-image\]\) \.venue-fallback \{\s*animation:[^}]*venue-fallback-pulse/,
     );
+    // Held back, so a quick load doesn't blink it.
+    expect(css).toMatch(/venue-fallback-appear 300ms ease-out 400ms backwards/);
   });
 });
