@@ -8,6 +8,8 @@ import {
 } from "@venuecms/sdk-next";
 import { getLocale } from "next-intl/server";
 
+import { cn } from "@/lib/utils";
+
 import { InvertedEmailListSignupBlock } from "../EmailSignup";
 import { FullWidthLayout } from "../layout";
 import { proseHandlers } from "../utils/handlers";
@@ -70,6 +72,13 @@ const isFooterPage = (page: Page) =>
   );
 
 /**
+ * How many columns the last of `count` items spans in a grid `columns` wide:
+ * its own, and any its row leaves empty after it.
+ */
+export const fillSpan = (count: number, columns: number) =>
+  columns - ((count - 1) % columns);
+
+/**
  * The site footer, under every page: the bodies of the pages tagged `footer`,
  * and nothing else. Pushed to the bottom of the window by `mt-auto` inside
  * ThemedBody's full-height column, so a short page doesn't leave it floating
@@ -109,18 +118,48 @@ export const Footer = async () => {
       {/* Equal padding above and below, in place of the layout's deeper bottom
           for a page section: the footer is a band, so it sits centered in it. */}
       <FullWidthLayout className="py-12 lg:py-12">
-        {/* A column per tagged page; the last spans two in the four-column
-            grid, room for a wider block like the signup form. */}
-        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-4 lg:[&>*:last-child]:col-span-2">
-          {footerPages.map(({ id, content }) => (
-            <VenueContent
-              key={id}
-              className="flex flex-col gap-3"
-              content={content}
-              contentStyles={footerStyles}
-              components={footerHandlers}
-            />
-          ))}
+        {/* A column per tagged page, five across on a wide screen. The last
+            spans whatever its row leaves empty, room for a wider block like
+            the signup form, rather than leaving a gap at the end. */}
+        <div className="grid gap-12 sm:grid-cols-2 lg:grid-cols-5">
+          {footerPages.map(({ id, content }, index) => {
+            const isLast = index === footerPages.length - 1;
+            const smSpan = fillSpan(footerPages.length, 2);
+            const lgSpan = fillSpan(footerPages.length, 5);
+
+            return (
+              <div
+                key={id}
+                // On a wide screen, where it spans more than its own column,
+                // the last item is set in by 6rem, apart from the columns
+                // before it. On a tablet it sits alone on its row, so there
+                // is nothing to set it apart from.
+                className={
+                  isLast
+                    ? cn(
+                        "sm:[grid-column:span_var(--sm-span)/span_var(--sm-span)] lg:[grid-column:span_var(--lg-span)/span_var(--lg-span)]",
+                        lgSpan > 1 && "lg:pl-24",
+                      )
+                    : undefined
+                }
+                style={
+                  isLast
+                    ? ({
+                        "--sm-span": smSpan,
+                        "--lg-span": lgSpan,
+                      } as React.CSSProperties)
+                    : undefined
+                }
+              >
+                <VenueContent
+                  className="flex flex-col gap-3"
+                  content={content}
+                  contentStyles={footerStyles}
+                  components={footerHandlers}
+                />
+              </div>
+            );
+          })}
         </div>
       </FullWidthLayout>
     </footer>
