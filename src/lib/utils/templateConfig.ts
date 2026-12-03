@@ -5,7 +5,13 @@ import type { Site } from "@venuecms/sdk-next";
  * object property so the settings form shows them under a heading. The form
  * saves them nested too, as `config.options.showSearch` and so on.
  */
-const GROUPS = ["options", "featuredEvents", "colors", "relatedItems"] as const;
+const GROUPS = [
+  "logoIcons",
+  "options",
+  "featuredEvents",
+  "colors",
+  "relatedItems",
+] as const;
 
 /**
  * Groups the schema no longer has. `typography` was flattened to the top
