@@ -115,43 +115,61 @@ const ThemeFonts = {
 };
 
 /**
- * The duotone image filter for listing images, on by default and switched off
- * by `imageDuotone: false` in the template config. It reaches only images
- * that opt in through VenueImage's `filter`: the cards in a listing. Each image goes grayscale, then a layer of the tint color (`--tint`, black at 50% unless a site picks
- * its own) is
- * screened over it: black takes the tint, white stays white, and
- * the grays between run from one to the other. Being CSS, it follows the
- * theme and any color override with no image processing.
+ * The duotone image filter. Each image goes grayscale, then a layer of the
+ * tint color (`--tint`) is screened over it: black takes the tint, white
+ * stays white, and the grays between run from one to the other. Being CSS, it
+ * follows the theme and any color override with no image processing.
  *
- * Hovering an image fades it back to full color — only where a pointer can
- * hover, so a tap on a touch screen doesn't leave it stuck in color — and the
- * fade is skipped for readers who ask for reduced motion. An image marked
- * with VenueImage's `holdFilter` keeps its tint instead: one with text set
- * over it, such as a featured event.
+ * It reaches only images that opt in through VenueImage's `filter`, in two
+ * independent sets:
  *
- * Screen lightens towards white, so the effect suits light themes; on a dark
- * one the highlights still come out white rather than the theme's background.
+ * - Listing images, unless a site sets `imageDuotone: false` (Duotone
+ *   Listing Images), in the site-wide Duotone Tint Color. Hovering one fades
+ *   it back to full color — only where a pointer can hover, so a tap on a
+ *   touch screen doesn't leave it stuck in color.
+ * - Images marked with VenueImage's `holdFilter`: homepage featured events,
+ *   with text set over them. Always tinted, in their own section's Tint
+ *   Color, and held on hover; the listing setting never reaches them.
+ *
+ * Fades are skipped for readers who ask for reduced motion. Screen lightens
+ * towards white, so the effect suits light themes; on a dark one the
+ * highlights still come out white rather than the theme's background.
  */
-const imageDuotoneCss = `
-  .${FILTERABLE_IMAGE_CLASS} img { filter: grayscale(1) contrast(1.1); }
-  .${FILTERABLE_IMAGE_CLASS}::after {
+const duotoneCss = (selector: string, fadeOnHover: boolean) => `
+  ${selector} img { filter: grayscale(1) contrast(1.1); }
+  ${selector}::after {
     content: "";
     position: absolute;
     inset: 0;
     background: hsla(var(--tint));
     mix-blend-mode: screen;
     pointer-events: none;
-  }
+  }${
+    fadeOnHover
+      ? `
   @media (hover: hover) {
-    .${FILTERABLE_IMAGE_CLASS}:not(.${HELD_FILTER_CLASS}):hover img { filter: none; }
-    .${FILTERABLE_IMAGE_CLASS}:not(.${HELD_FILTER_CLASS}):hover::after { opacity: 0; }
+    ${selector}:hover img { filter: none; }
+    ${selector}:hover::after { opacity: 0; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    .${FILTERABLE_IMAGE_CLASS} img { transition: filter 400ms ease; }
-    .${FILTERABLE_IMAGE_CLASS}::after { transition: opacity 400ms ease; }
+    ${selector} img { transition: filter 400ms ease; }
+    ${selector}::after { transition: opacity 400ms ease; }
+  }`
+      : ""
   }
 `;
 
+/** Listing images: every filtered image that doesn't hold its filter. */
+const imageDuotoneCss = duotoneCss(
+  `.${FILTERABLE_IMAGE_CLASS}:not(.${HELD_FILTER_CLASS})`,
+  true,
+);
+
+/** Featured event images, whatever the listing setting. */
+const featuredTintCss = duotoneCss(
+  `.${FILTERABLE_IMAGE_CLASS}.${HELD_FILTER_CLASS}`,
+  false,
+);
 export const ThemedBody = async ({ children }: { children: ReactNode }) => {
   const { data: site } = await getSite();
 
@@ -208,6 +226,9 @@ export const ThemedBody = async ({ children }: { children: ReactNode }) => {
           {imageDuotoneCss}
         </style>
       )}
+      <style href="venue-featured-tint" precedence="high">
+        {featuredTintCss}
+      </style>
       <div className="flex min-h-screen flex-col" style={fontStyle}>
         {fontName === "custom" && site && (
           <style>
