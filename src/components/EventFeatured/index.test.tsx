@@ -132,6 +132,32 @@ describe("EventFeatured", () => {
     });
   });
 
+  describe("duotone", () => {
+    const event = featuredEvent("2026-11-28T20:00:00+01:00");
+
+    it("is on by default", async () => {
+      expect(await render(event, now)).toContain("venue-image-held");
+    });
+
+    it("is off when the site switches it off", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ featuredEvents: { featuredDuotone: false } }),
+      );
+      expect(html).not.toContain("venue-image");
+    });
+
+    it("ignores the listing images' setting", async () => {
+      const html = await render(
+        event,
+        now,
+        siteWithConfig({ options: { imageDuotone: false } }),
+      );
+      expect(html).toContain("venue-image-held");
+    });
+  });
+
   describe("tint", () => {
     const event = featuredEvent("2026-11-28T20:00:00+01:00");
 

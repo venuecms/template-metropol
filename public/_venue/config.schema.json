@@ -155,6 +155,11 @@
           "default": true,
           "title": "Use Overlay"
         },
+        "featuredDuotone": {
+          "type": "boolean",
+          "default": true,
+          "title": "Duotone"
+        },
         "featuredTint": {
           "type": "string",
           "format": "color",

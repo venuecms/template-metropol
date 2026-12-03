@@ -127,13 +127,33 @@ describe("ThemedBody", () => {
     expect(html).toContain("venue-image-duotone");
   });
 
-  it("leaves images alone when the duotone is switched off", async () => {
+  it("leaves listing images alone when the duotone is switched off", async () => {
     const html = await renderWithConfig({
       themeId: "space",
       imageDuotone: false,
     });
 
     expect(html).not.toContain("venue-image-duotone");
+    expect(html).not.toContain(":not(.venue-image-held)");
+  });
+
+  it.each([true, false])(
+    "tints featured images whatever the listing duotone (%s)",
+    async (imageDuotone) => {
+      const html = await renderWithConfig({ themeId: "space", imageDuotone });
+
+      expect(html).toContain("venue-featured-tint");
+      expect(html).toContain(".venue-image.venue-image-held::after");
+    },
+  );
+
+  it("fades only listing images on hover", async () => {
+    const html = await renderWithConfig({ themeId: "space" });
+
+    expect(html).toContain(
+      ".venue-image:not(.venue-image-held):hover::after { opacity: 0; }",
+    );
+    expect(html).not.toContain(".venue-image.venue-image-held:hover");
   });
 
   it("tints images in the tint color when the duotone is on", async () => {
