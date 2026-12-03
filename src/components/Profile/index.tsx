@@ -7,7 +7,6 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { Suspense } from "react";
 
-import { scattersText } from "@/components/EventFeatured";
 import {
   contentHandlers,
   detailBodyComponents,
@@ -30,12 +29,9 @@ import { ProfileEventList, ProfileEventListSkeleton } from "./ProfileEventList";
  */
 export const Profile = ({
   profile,
-  siteKey,
   searchParams,
 }: {
   profile: VenueProfile;
-  /** The site being rendered, for the styling only some sites take. */
-  siteKey?: string;
   /**
    * The route's search params, for the pagers on any listing blocks in this
    * content. Only a route segment can read them, so they are passed down.
@@ -98,29 +94,11 @@ export const Profile = ({
         </Suspense>
       </ErrorBoundary>
       <ErrorBoundary fallback={null}>
-        {/* On those sites, cards while they load, as there is no knowing
-            whether there are any until they have: the profile doesn't say. */}
-        <Suspense
-          fallback={
-            scattersText(siteKey) ? (
-              <ProfileEventListSkeleton numElements={3} />
-            ) : null
-          }
-        >
+        <Suspense fallback={null}>
           <ProfileEventList
-            // With how many in all on those sites, as only some show at first.
-            header={
-              scattersText(siteKey)
-                ? (count) => t("past_events_count", { count })
-                : t("past_events")
-            }
+            header={t("past_events")}
             slug={profile.slug}
             filter={{ lt: Date.now(), dir: "desc" }}
-            // On the sites that style events as featured cards, the first
-            // three, and the rest behind "Show more past events", a page
-            // at a time.
-            initial={scattersText(siteKey) ? 3 : undefined}
-            siteKey={siteKey}
           />
         </Suspense>
       </ErrorBoundary>
