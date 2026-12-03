@@ -5,7 +5,7 @@
     "themeId": {
       "type": "string",
       "enum": ["Default", "Dark", "Light"],
-      "default": "Default",
+      "default": "Dark",
       "title": "Theme"
     },
     "fontName": {
@@ -25,13 +25,13 @@
         "Atkinson_Hyperlegible_Next",
         "Questrial"
       ],
-      "default": "jost",
+      "default": "Questrial",
       "title": "Font"
     },
     "textCase": {
       "type": "string",
       "enum": ["As typed", "lowercase", "UPPERCASE"],
-      "default": "UPPERCASE",
+      "default": "As typed",
       "description": "Sets the letter case of your text, whatever case it was typed in. Only how it looks changes; the text itself is kept as typed.",
       "title": "Text Case"
     },
@@ -52,7 +52,7 @@
     "baseSize": {
       "type": "string",
       "enum": ["Small", "Medium", "Large"],
-      "default": "Medium",
+      "default": "Small",
       "description": "The size of your body text. Headings and titles grow from it by the Type Scale.",
       "title": "Base Font Size"
     },
@@ -65,7 +65,7 @@
         "Perfect Fourth",
         "Augmented Fourth"
       ],
-      "default": "Augmented Fourth",
+      "default": "Minor Third",
       "description": "How much bigger each text size is than the one below it.",
       "title": "Type Scale"
     },
@@ -112,18 +112,6 @@
           "description": "Allows users to login to your website",
           "title": "Enable Login"
         },
-        "showHeroImage": {
-          "type": "boolean",
-          "default": false,
-          "description": "Shows your hero image on the home page",
-          "title": "Show Hero Image"
-        },
-        "noHeroOverlay": {
-          "type": "boolean",
-          "default": false,
-          "description": "Removes the opacity overlay",
-          "title": "Remove Hero Opacity Overlay"
-        },
         "imageDuotone": {
           "type": "boolean",
           "default": true,
@@ -133,19 +121,34 @@
           "type": "string",
           "format": "color",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
-          "description": "Used on listing images and homepage featured events. Leave empty to use the primary text color.",
+          "description": "Used on listing images, and on featured events unless they have their own tint. Leave empty for black at 50% opacity.",
           "title": "Duotone Tint Color"
+        }
+      }
+    },
+    "featuredEvents": {
+      "type": "object",
+      "title": "Featured Events",
+      "properties": {
+        "featuredTint": {
+          "type": "string",
+          "format": "color",
+          "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
+          "description": "The duotone tint on homepage featured event images. Leave empty to use the Duotone Tint Color.",
+          "title": "Featured Event Tint Color"
         },
         "showFeaturedOverlay": {
           "type": "boolean",
           "default": true,
-          "description": "Darkens homepage featured event images with a screen in the tint color, so the date and title read over them",
+          "description": "Darkens homepage featured event images with a black screen, so the date and title read over them",
           "title": "Featured Event Overlay"
         },
-        "showRelatedEvents": {
-          "type": "boolean",
-          "default": true,
-          "title": "Show Related Events"
+        "featuredOverlayOpacity": {
+          "type": "integer",
+          "enum": [5, 15, 25, 35, 45, 55, 65, 75, 85],
+          "default": 65,
+          "description": "How dark the Featured Event Overlay is, in percent: higher is darker",
+          "title": "Featured Event Overlay Opacity"
         }
       }
     },
@@ -188,6 +191,30 @@
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "description": "Overrides the theme's navigation color, in both light and dark mode.",
           "title": "Navigation Color"
+        }
+      }
+    },
+    "relatedItems": {
+      "type": "object",
+      "title": "Related Items",
+      "properties": {
+        "showRelatedEvents": {
+          "type": "boolean",
+          "default": true,
+          "title": "Show Related Events"
+        },
+        "showRelatedArtists": {
+          "type": "boolean",
+          "default": true,
+          "description": "Lists artists who share events, products or tags at the bottom of each artist page",
+          "title": "Show Related Artists"
+        },
+        "relatedArtistsCount": {
+          "type": "integer",
+          "enum": [5, 10, 15],
+          "default": 10,
+          "description": "How many related artists each artist page shows",
+          "title": "Related Artists Count"
         }
       }
     }

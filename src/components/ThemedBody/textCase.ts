@@ -10,8 +10,8 @@
  * support for enumNames). The CSS values `none` / `lowercase` / `uppercase`
  * and `paragraphs` / `all` are accepted too, as sites saved them before.
  *
- * Unset means the template's own look: paragraphs in capitals, headings left
- * to inherit. A site that never saved these settings looks as it always has.
+ * Unset means text as typed, as the schema defaults say: paragraphs left
+ * alone, headings left to inherit.
  */
 const TRANSFORMS: Record<string, string> = {
   none: "none",
@@ -36,11 +36,14 @@ const transformOf = (value: unknown) =>
  * change.
  *
  * "All" sets the case on <body>, which everything inherits — the mobile nav
- * dialog included, since it portals there. A class like `normal-case` on an
+ * dialog included, since it portals there. Form controls are the exception:
+ * the browser's own stylesheet and Tailwind's preflight set them to `none`
+ * rather than letting them inherit, so "All" has them inherit by name — the
+ * email signup's field and button among them. A class like `normal-case` on an
  * element still wins over any of these rules, by specificity.
  */
 export const buildTextCaseCss = (config: Record<string, unknown>) => {
-  const transform = transformOf(config.textCase) ?? "uppercase";
+  const transform = transformOf(config.textCase) ?? "none";
   const scope =
     (typeof config.textCaseScope === "string" &&
       SCOPES[config.textCaseScope]) ||
@@ -52,6 +55,9 @@ export const buildTextCaseCss = (config: Record<string, unknown>) => {
     transform === "none" && scope === "paragraphs"
       ? null
       : `${scope === "all" ? "body" : "p"} { text-transform: ${transform}; }`,
+    scope === "all"
+      ? "input, textarea, select, button { text-transform: inherit; }"
+      : null,
     // Set even to `none`: that is how headings stay as typed under "All".
     headingTransform
       ? `h1, h2, h3, h4, h5, h6 { text-transform: ${headingTransform}; }`

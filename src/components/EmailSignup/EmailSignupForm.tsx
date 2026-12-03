@@ -110,7 +110,7 @@ export const EmailSignupForm = ({
           aria-invalid={state.status === "invalid" || undefined}
           aria-describedby={message ? messageId : undefined}
           className={cn(
-            "min-w-0 flex-1 border-2 bg-transparent px-[1.5em] py-[1em] leading-none",
+            "min-w-0 flex-1 border-2 bg-transparent px-[1em] py-[0.75em] leading-none",
             "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
             tone.field,
           )}
@@ -119,7 +119,7 @@ export const EmailSignupForm = ({
           type="submit"
           disabled={pending}
           className={cn(
-            "border-2 px-[3em] py-[1em] leading-none hover:opacity-80 disabled:opacity-50",
+            "border-2 px-[2em] py-[0.75em] leading-none hover:opacity-80 disabled:opacity-50",
             "focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2",
             tone.button,
           )}
