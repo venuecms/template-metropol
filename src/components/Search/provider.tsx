@@ -141,8 +141,12 @@ export const useSearchResults = (
     // Keep data fresh for a short time, cache longer
     staleTime: 1000 * 60 * 1, // 1 minute (adjusted staleTime slightly for clarity)
     gcTime: 1000 * 60 * 15, // 15 minutes garbage collection
-    // Use initialData to prevent Suspense triggering on mount with empty query
-    // and provide a stable empty structure when disabled
+    // No search yet: the results are known to be empty, so the query has them
+    // from the start rather than suspending for them. Suspending here would
+    // leave every page's content waiting while the page hydrates; an update
+    // that reaches it meanwhile (such as the site arriving in VenueContext)
+    // makes React drop the server's HTML and mount the whole page again.
+    initialData: isQueryEnabled ? undefined : emptyResults,
     // Keep previous data while fetching new results for smoother UX
     // keepPreviousData: true,
   });
