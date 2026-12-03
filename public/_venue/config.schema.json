@@ -158,14 +158,14 @@
         "featuredDuotone": {
           "type": "boolean",
           "default": true,
-          "title": "Duotone"
+          "title": "Duotone Image"
         },
         "featuredTint": {
           "type": "string",
           "format": "color",
           "pattern": "^$|^#([0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$",
           "description": "Default = #000 (Black)",
-          "title": "Tint Color"
+          "title": "Overlay Color"
         },
         "featuredOverlayOpacity": {
           "type": "string",
