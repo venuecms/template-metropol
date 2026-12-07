@@ -2,7 +2,8 @@
   "menu": {
     "search": "Søg",
     "menu": "Menu",
-    "pages": "Sider"
+    "pages": "Sider",
+    "language": "Sprog"
   },
   "events": {
     "upcoming_events": "Kommende begivenheder",

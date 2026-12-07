@@ -2,7 +2,8 @@
   "menu": {
     "search": "Buscar",
     "menu": "Menú",
-    "pages": "Páginas"
+    "pages": "Páginas",
+    "language": "Idioma"
   },
   "events": {
     "upcoming_events": "Próximos Eventos",

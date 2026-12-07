@@ -2,7 +2,8 @@
   "menu": {
     "search": "Hľadať",
     "menu": "Menu",
-    "pages": "Stránky"
+    "pages": "Stránky",
+    "language": "Jazyk"
   },
   "events": {
     "upcoming_events": "Nadchádzajúce podujatia",
