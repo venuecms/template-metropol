@@ -31,12 +31,16 @@ const {
  * silently dropped rather than honoured. Omitting it makes that a compile
  * error at the call site instead of a surprise at runtime; widen this to a
  * caller-owned prop the day the policy stops being "always".
+ *
+ * The exception is a link given a `locale`, as the footer's language switcher
+ * does: next-intl never prefetches a link to another language, since following
+ * it has to set the locale cookie first, and it logs an error if asked to.
  */
 type LinkProps = Omit<ComponentProps<typeof NavLink>, "prefetch">;
 
 const Link = ({ children, ...props }: LinkProps) => {
   return (
-    <NavLink {...props} prefetch={true}>
+    <NavLink {...props} prefetch={props.locale ? undefined : true}>
       {children}
     </NavLink>
   );

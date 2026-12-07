@@ -5,9 +5,11 @@ import {
   getLocalizedContent,
   getPage,
   getPages,
+  getSite,
 } from "@venuecms/sdk-next";
 import { getLocale } from "next-intl/server";
 
+import { type Locale, i18nConfig, isSupportedLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { InvertedEmailListSignupBlock } from "../EmailSignup";
@@ -17,6 +19,7 @@ import { hasRenderableContent } from "../utils/pageContent";
 // Prose styling only: footer content is an address or opening hours, not a
 // place for listing blocks.
 import { renderedStyles } from "../utils/styles";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 /**
  * The prose styles with the page's colors swapped, for the footer's inverted
@@ -79,16 +82,34 @@ export const fillSpan = (count: number, columns: number) =>
   columns - ((count - 1) % columns);
 
 /**
+ * The languages a reader can switch between: those the site's settings list
+ * that this template also has a dictionary for, in the reverse of the
+ * template's order (so Slovak comes before English). A site with no list set
+ * is taken to offer only the language it is read in.
+ */
+export const switchableLocales = (
+  supported: readonly string[] | undefined,
+): Locale[] =>
+  i18nConfig.locales
+    .filter((locale) =>
+      (supported ?? []).filter(isSupportedLocale).includes(locale),
+    )
+    .reverse();
+
+/**
  * The site footer, under every page: the bodies of the pages tagged `footer`,
- * and nothing else. Pushed to the bottom of the window by `mt-auto` inside
- * ThemedBody's full-height column, so a short page doesn't leave it floating
- * mid-screen. With no tagged page to show, there is no footer at all.
+ * then links to the site's other languages. Pushed to the bottom of the window
+ * by `mt-auto` inside ThemedBody's full-height column, so a short page doesn't
+ * leave it floating mid-screen. With neither to show, there is no footer.
  */
 export const Footer = async () => {
-  const [locale, { data: pages }] = await Promise.all([
+  const [locale, { data: pages }, { data: site }] = await Promise.all([
     getLocale(),
     getPages(),
+    getSite(),
   ]);
+
+  const locales = switchableLocales(site?.settings?.locale?.supported);
 
   // Matched by the tag's name, off the page list, then read one by one: only
   // the single-page read is sure to carry a body. Both are cached.
@@ -105,7 +126,10 @@ export const Footer = async () => {
     return hasRenderableContent(content) ? [{ id: page.id, content }] : [];
   });
 
-  if (!footerPages.length) {
+  // One language is nothing to switch between.
+  const hasSwitcher = locales.length > 1;
+
+  if (!footerPages.length && !hasSwitcher) {
     return null;
   }
 
@@ -161,6 +185,11 @@ export const Footer = async () => {
             );
           })}
         </div>
+        {hasSwitcher && (
+          <div className={cn(footerPages.length > 0 && "mt-4")}>
+            <LanguageSwitcher locales={locales} />
+          </div>
+        )}
       </FullWidthLayout>
     </footer>
   );

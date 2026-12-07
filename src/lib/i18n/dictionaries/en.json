@@ -2,7 +2,8 @@
   "menu": {
     "search": "Search",
     "menu": "Menu",
-    "pages": "Pages"
+    "pages": "Pages",
+    "language": "Language"
   },
   "events": {
     "upcoming_events": "Upcoming Events",

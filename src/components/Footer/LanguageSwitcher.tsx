@@ -1,0 +1,54 @@
+"use client";
+
+import { useLocale, useTranslations } from "next-intl";
+
+import { Link, type Locale, usePathname } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+/** A language's name in that language, e.g. "Slovenčina" for `sk`. */
+const nativeName = (locale: string) => {
+  const name = new Intl.DisplayNames([locale], { type: "language" }).of(locale);
+  return name
+    ? name.charAt(0).toLocaleUpperCase(locale) + name.slice(1)
+    : locale;
+};
+
+/**
+ * Links to the page being read in each of the site's languages, for the
+ * footer. Each is labelled by its code and named in its own language, so a
+ * reader who can't read the current one can still find theirs.
+ */
+export const LanguageSwitcher = ({ locales }: { locales: Locale[] }) => {
+  const current = useLocale();
+  const pathname = usePathname();
+  const t = useTranslations("menu");
+
+  return (
+    <nav aria-label={t("language")}>
+      <ul className="flex flex-wrap gap-x-4 gap-y-2 uppercase tracking-wide">
+        {locales.map((locale) => {
+          const isCurrent = locale === current;
+
+          return (
+            <li key={locale}>
+              <Link
+                href={pathname}
+                locale={locale}
+                lang={locale}
+                hrefLang={locale}
+                title={nativeName(locale)}
+                aria-current={isCurrent ? "true" : undefined}
+                className={cn(
+                  "transition-opacity hover:opacity-100",
+                  !isCurrent && "opacity-70",
+                )}
+              >
+                {locale}
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </nav>
+  );
+};
