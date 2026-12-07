@@ -54,31 +54,44 @@ export const SiteLogo = ({
       />
     ) : null;
 
+  // The name may wrap, with its lines set solid (no gap between them). Its box
+  // is still at least one line of nav text tall (`text-sm`: `--sm` at a 1.5
+  // line height), so a name on one line sits level with the nav as before.
+  const nameClasses = "text-sm leading-none text-nav";
+
   if (!headerImage) {
     return (
-      <h1 className={cn("text-sm text-nav", className)}>
+      <h1
+        className={cn(
+          "flex min-h-[calc(var(--sm)*1.5)] items-center",
+          nameClasses,
+          className,
+        )}
+      >
         <Link href="/">{name}</Link>
       </h1>
     );
   }
 
-  // The link box is held to one line of nav text (`text-sm`: `--sm` at a 1.5
-  // line height), so the header is as tall as the nav whatever the Logo Scale.
-  // A larger logo overflows it, centred, into the header's padding instead of
-  // pushing the header taller; its width still takes up room in the row.
+  const isBoth = display === "both";
+
+  // The link box is held to one line of nav text, so the header is as tall as
+  // the nav whatever the Logo Scale. A larger logo, or a name wrapped onto two
+  // lines, overflows it, centred, into the header's padding instead of pushing
+  // the header taller; its width still takes up room in the row. With the name
+  // beside it, the logo keeps its size and the name gives up width to wrap.
   const link = (
     <Link
       href="/"
-      className="flex h-[calc(var(--sm)*1.5)] shrink-0 items-center gap-3"
+      className={cn(
+        "flex h-[calc(var(--sm)*1.5)] items-center gap-3",
+        isBoth ? "min-w-0 [&>:first-child]:shrink-0" : "shrink-0",
+      )}
     >
       {headerImage}
-      {display === "both" && <span className="text-sm text-nav">{name}</span>}
+      {isBoth && <span className={cn("min-w-0", nameClasses)}>{name}</span>}
     </Link>
   );
 
-  return display === "both" ? (
-    <h1 className={cn("shrink-0", className)}>{link}</h1>
-  ) : (
-    link
-  );
+  return isBoth ? <h1 className={cn("min-w-0", className)}>{link}</h1> : link;
 };
