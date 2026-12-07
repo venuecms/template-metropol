@@ -2,7 +2,8 @@
   "menu": {
     "search": "Sök",
     "menu": "Meny",
-    "pages": "Sidor"
+    "pages": "Sidor",
+    "language": "Språk"
   },
   "events": {
     "upcoming_events": "Kommande evenemang",
