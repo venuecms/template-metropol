@@ -20,6 +20,7 @@ import { hasRenderableContent } from "../utils/pageContent";
 // place for listing blocks.
 import { renderedStyles } from "../utils/styles";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { OnAndOnIcon } from "./OnAndOnIcon";
 
 /**
  * The prose styles with the page's colors swapped, for the footer's inverted
@@ -185,11 +186,26 @@ export const Footer = async () => {
             );
           })}
         </div>
-        {hasSwitcher && (
-          <div className={cn(footerPages.length > 0 && "mt-4")}>
-            <LanguageSwitcher locales={locales} />
-          </div>
-        )}
+        {/* The switcher at the left, if there is one, and the On&On mark at
+            the right, one and a half times base text, centered on the same line. */}
+        <div
+          className={cn(
+            "flex items-center justify-between gap-4",
+            footerPages.length > 0 && "mt-4",
+          )}
+        >
+          {hasSwitcher && <LanguageSwitcher locales={locales} />}
+          <a
+            href="https://onandon.cc"
+            target="_blank"
+            rel="noopener"
+            aria-label="site powered by on + on"
+            title="site powered by on + on"
+            className="ml-auto shrink-0"
+          >
+            <OnAndOnIcon className="size-6" />
+          </a>
+        </div>
       </FullWidthLayout>
     </footer>
   );
