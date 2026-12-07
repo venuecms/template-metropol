@@ -71,6 +71,13 @@
       "type": "object",
       "title": "Logo & Icons",
       "properties": {
+        "logoDisplay": {
+          "type": "string",
+          "enum": ["Logo", "Text Only", "Both"],
+          "default": "Logo",
+          "description": "What the header shows: the logo, the site name, or the logo followed by the name. With no logo uploaded, the name is shown.",
+          "title": "Logo Display"
+        },
         "logoScale": {
           "type": "number",
           "enum": [1, 1.5, 2.25, 4],
