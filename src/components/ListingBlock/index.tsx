@@ -16,7 +16,7 @@ import type {
   NodeHandlers,
 } from "@venuecms/sdk-next";
 
-import { EmailListSignupBlock } from "@/components/EmailSignup";
+import { EmailListSignupBlock, LinkCardBlock } from "@/components/EmailSignup";
 import { proseHandlers } from "@/components/utils/handlers";
 import { renderedStyles } from "@/components/utils/styles";
 
@@ -115,6 +115,8 @@ export const eventListPageComponents: ContentEntries & AllListingComponents = {
 export const contentHandlers: NodeHandlers = {
   ...proseHandlers,
   emailListSignup: EmailListSignupBlock,
+  // A pasted SmartEmailing form URL becomes the form; other cards are unchanged.
+  linkCard: LinkCardBlock,
 };
 
 /**
