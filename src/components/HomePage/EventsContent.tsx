@@ -3,6 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { connection } from "next/server";
 
 import { Link } from "@/lib/i18n";
+import { templateConfigOf } from "@/lib/utils/templateConfig";
 
 import { EventsGrid } from "@/components/EventList";
 import { TranslatedText } from "@/components/TranslatedText";
@@ -14,6 +15,7 @@ import {
   homepageFeaturedEvents,
   upcomingEventsQuery,
 } from "./featured";
+import { seeAllEventsHrefOf } from "./seeAllEvents";
 
 export async function EventsContent() {
   await connection();
@@ -53,7 +55,7 @@ export async function EventsContent() {
             {records.length >= GRID_SIZE ? (
               <Link
                 className="flex w-full items-center gap-2 hover:brightness-125"
-                href="/events"
+                href={seeAllEventsHrefOf(templateConfigOf(site))}
               >
                 <ArrowRight className="h-4" />{" "}
                 <TranslatedText
