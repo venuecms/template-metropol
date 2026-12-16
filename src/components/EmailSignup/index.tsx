@@ -27,3 +27,4 @@ export const InvertedEmailListSignupBlock = ({ node }: NodeProps) => (
 );
 
 export { EmailSignupForm } from "./EmailSignupForm";
+export { InvertedLinkCardBlock, LinkCardBlock } from "./linkCard";
