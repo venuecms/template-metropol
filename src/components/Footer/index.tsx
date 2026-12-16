@@ -12,7 +12,10 @@ import { getLocale } from "next-intl/server";
 import { type Locale, i18nConfig, isSupportedLocale } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
-import { InvertedEmailListSignupBlock } from "../EmailSignup";
+import {
+  InvertedEmailListSignupBlock,
+  InvertedLinkCardBlock,
+} from "../EmailSignup";
 import { FullWidthLayout } from "../layout";
 import { proseHandlers } from "../utils/handlers";
 import { hasRenderableContent } from "../utils/pageContent";
@@ -43,12 +46,14 @@ const footerStyles = Object.fromEntries(
 ) as typeof renderedStyles;
 
 /**
- * The blocks the footer draws beyond prose: a mailing-list signup, in the
- * footer's inverted colors so it doesn't vanish into the fill.
+ * The blocks the footer draws beyond prose: a mailing-list signup (Venue's, or
+ * a SmartEmailing form from a pasted link), in the footer's inverted colors so
+ * it doesn't vanish into the fill.
  */
 const footerHandlers: NodeHandlers = {
   ...proseHandlers,
   emailListSignup: InvertedEmailListSignupBlock,
+  linkCard: InvertedLinkCardBlock,
 };
 
 /** Pages carrying this tag lend their content to the footer. */
