@@ -123,6 +123,12 @@
           "description": "Allows users to login to your website",
           "title": "Enable Login"
         },
+        "seeAllEventsSlug": {
+          "type": "string",
+          "default": "",
+          "description": "Slug of the page the homepage's \"see all upcoming events\" link opens, e.g. program. Leave empty for the live page.",
+          "title": "See All Events Link"
+        },
         "imageDuotone": {
           "type": "boolean",
           "default": true,
