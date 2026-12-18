@@ -45,6 +45,22 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: true,
+  // How long the Venue SDK's CMS reads are cached. Each read is a "use cache"
+  // function, keyed and tagged by site, collection and record so the CMS can
+  // clear it on publish, and it names Next's built-in "minutes" profile for a
+  // successful read ("seconds" for a failed one, so it is retried soon). This
+  // redefines "minutes" for the whole app; the values are Next's own preset,
+  // written out so they can be changed here. In seconds:
+  cacheLife: {
+    minutes: {
+      // how long a browser's router may reuse it without asking the server
+      stale: 300,
+      // how long before the server refreshes it in the background
+      revalidate: 60,
+      // how long before an unrefreshed entry is dropped
+      expire: 3600,
+    },
+  },
   partialPrefetching: true,
   // Send metadata (title, description, Open Graph) in <head> for every
   // visitor. By default Next streams it into <body> for anything it doesn't
