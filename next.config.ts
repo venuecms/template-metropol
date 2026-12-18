@@ -38,15 +38,15 @@ const nextConfig: NextConfig = {
     ];
   },
   cacheComponents: true,
-  // Asked for by 16.5; false keeps Cache Components as this app adopted it,
-  // before Partial Prefetching existed.
-  partialPrefetching: false,
+  partialPrefetching: true,
   // Send metadata (title, description, Open Graph) in <head> for every
   // visitor. By default Next streams it into <body> for anything it doesn't
   // recognize as a crawler, and Lighthouse 13 no longer says it is one in its
   // user agent: it read no meta description. Googlebot was sent the streamed
-  // version too. Before 16.4 this broke the prerendered shell's resume.
-  htmlLimitedBots: /.*/,
+  // version too. Before 16.4 this broke the prerendered shell's resume; in
+  // 16.5.3 the dev server still reports an invariant for it ("did not produce
+  // a static shell"), so it is set for production builds only.
+  htmlLimitedBots: process.env.NODE_ENV === "production" ? /.*/ : undefined,
   experimental: {
     // Optimistic client cache for faster navigation
     staleTimes: {
