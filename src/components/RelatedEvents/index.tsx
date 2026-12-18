@@ -9,7 +9,7 @@ import { connection } from "next/server";
 
 import { templateConfigOf } from "@/lib/utils/templateConfig";
 
-import { EventsGrid } from "@/components/EventList";
+import { EventsGrid, gridImageSizes } from "@/components/EventList";
 
 import { artistSlugsOf, rankRelatedEvents, tagFiltersOf } from "./related";
 
@@ -96,6 +96,7 @@ export async function RelatedEvents({
         site={site}
         className="text-sm lg:grid-cols-4"
         imageAspect="classic"
+        imageSizes={gridImageSizes(4)}
       />
     </section>
   );
