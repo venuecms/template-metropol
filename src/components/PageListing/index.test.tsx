@@ -96,8 +96,19 @@ describe("PageListing", () => {
   it("frames the products listing the way /shop frames its own", async () => {
     const html = await renderListing({ layout: "products", content: body });
 
-    expect(html).toContain('<section class="pb-20 pt-6">');
+    expect(html).toMatch(
+      /<section data-listing-page="[^"]*" class="pb-20 pt-6">/,
+    );
   });
+
+  it.each(["events", "products", "profiles"] as const)(
+    "marks the %s frame so paging goes back to the top of the page",
+    async (layout) => {
+      const html = await renderListing({ layout, content: body });
+
+      expect(html).toContain("data-listing-page");
+    },
+  );
 
   it.each(["events", "profiles"] as const)(
     "heads the %s listing with the page's title",

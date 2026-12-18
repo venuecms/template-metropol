@@ -52,14 +52,19 @@ export const PageListing = ({
 
   // The shop and artists frames match their own routes, so a page typed as one
   // of those listings sits where its index does.
+  // Each frame is marked `data-listing-page`: the page is the listing, so
+  // paging it goes back to the top of the page, as the section routes' own
+  // lists do, rather than to the start of the block inside it.
   const frame = (children: ReactNode) => {
     switch (layout) {
       case "products":
-        return <section className="pb-20 pt-6">{children}</section>;
+        return (
+          <section data-listing-page className="pb-20 pt-6">
+            {children}
+          </section>
+        );
       // Full width, so the body's event listings get the homepage's grid.
-      // Positioned so the listing's page numbers can sit level with the title,
-      // and marked so paging goes back to the top of the page, as a listing
-      // that owns its page does, rather than to the records in it.
+      // Positioned so the listing's page numbers can sit level with the title.
       case "events":
         return (
           <FullWidthLayout>
@@ -71,12 +76,14 @@ export const PageListing = ({
         );
       case "profiles":
         return (
-          <TwoColumnLayout>
-            <ColumnLeft className="text-sm text-secondary">
-              {title ? <p className="pb-8 text-primary">{title}</p> : null}
-            </ColumnLeft>
-            <ColumnRight>{children}</ColumnRight>
-          </TwoColumnLayout>
+          <div data-listing-page>
+            <TwoColumnLayout>
+              <ColumnLeft className="text-sm text-secondary">
+                {title ? <p className="pb-8 text-primary">{title}</p> : null}
+              </ColumnLeft>
+              <ColumnRight>{children}</ColumnRight>
+            </TwoColumnLayout>
+          </div>
         );
     }
   };

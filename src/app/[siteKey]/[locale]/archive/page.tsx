@@ -8,6 +8,7 @@ import { notFound } from "next/navigation";
 import { EventsList, ListEvent } from "@/components/EventList";
 import { SubPages } from "@/components/Page/SubPages";
 import { Pagination } from "@/components/Pagination";
+import { PageSwipe } from "@/components/Pagination/PageSwipe";
 import { ColumnLeft, ColumnRight, TwoColumnLayout } from "@/components/layout";
 import { setupSSR } from "@/components/utils";
 
@@ -67,21 +68,23 @@ const ArchivePage = async ({
         <p className="font-medium text-primary">{pageTitle}</p>
       </ColumnLeft>
       <ColumnRight>
-        {events?.records.length ? (
-          <EventsList>
-            {events.records.map((event) => (
-              <ListEvent
-                key={event.id}
-                event={event}
-                site={site}
-                withTime={false}
-                dateTemplate={"d MMMM yyyy"}
-              />
-            ))}
-          </EventsList>
-        ) : (
-          t("no_events_found")
-        )}
+        <PageSwipe key={currentPage}>
+          {events?.records.length ? (
+            <EventsList>
+              {events.records.map((event) => (
+                <ListEvent
+                  key={event.id}
+                  event={event}
+                  site={site}
+                  withTime={false}
+                  dateTemplate={"d MMMM yyyy"}
+                />
+              ))}
+            </EventsList>
+          ) : (
+            <p>{t("no_events_found")}</p>
+          )}
+        </PageSwipe>
         {events?.records.length && totalPages > 1 ? (
           <Pagination
             currentPage={currentPage}
