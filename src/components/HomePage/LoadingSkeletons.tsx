@@ -1,5 +1,10 @@
 import { EventsList } from "@/components/EventList";
-import { FullWidthLayout } from "@/components/layout";
+import {
+  ColumnLeft,
+  ColumnRight,
+  FullWidthLayout,
+  TwoColumnLayout,
+} from "@/components/layout";
 import { Skeleton } from "@/components/ui/Input/Skeleton";
 
 /**
@@ -67,5 +72,29 @@ export function ProductsSkeleton() {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Mirrors the news view: the sidebar of titles, then the article. */
+export function NewsSkeleton() {
+  return (
+    <TwoColumnLayout>
+      <ColumnLeft className="order-last lg:order-none">
+        <div className="flex flex-col gap-4">
+          <Skeleton className="w-16" />
+          <Skeleton className="w-32" />
+          <Skeleton className="w-24" />
+        </div>
+      </ColumnLeft>
+      <ColumnRight className="gap-6">
+        <Skeleton className="w-48" />
+        <Skeleton className="w-40" />
+        <div className="flex max-w-2xl flex-col gap-2">
+          <Skeleton />
+          <Skeleton />
+          <Skeleton className="w-3/4" />
+        </div>
+      </ColumnRight>
+    </TwoColumnLayout>
   );
 }
