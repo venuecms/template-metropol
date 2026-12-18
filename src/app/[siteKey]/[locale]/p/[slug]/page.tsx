@@ -1,15 +1,13 @@
-import { Page } from "@/components";
 import { getGenerateMetadata } from "@/lib";
 import { Params } from "@/types";
-import { type SearchParams, getLocalizedContent } from "@venuecms/sdk-next";
+import { type SearchParams } from "@venuecms/sdk-next";
 import { getPage } from "@venuecms/sdk-next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { SiteContentSkeleton } from "@/components/HomePage/LoadingSkeletons";
-import { PageListing } from "@/components/PageListing";
+import { PageByType } from "@/components/Page/PageByType";
 import { setupSSR } from "@/components/utils";
-import { resolvePageListingLayout } from "@/components/utils/pageLayout";
 
 export const generateMetadata = getGenerateMetadata(getPage);
 
@@ -27,7 +25,7 @@ const PagePage = ({ params, searchParams }: PageProps) => (
 );
 
 const PageContent = async ({ params, searchParams }: PageProps) => {
-  const { slug, locale } = await params;
+  const { slug } = await params;
   await setupSSR({ params });
 
   // Awaited out here, alongside `params`, rather than at the call sites below:
@@ -43,22 +41,7 @@ const PageContent = async ({ params, searchParams }: PageProps) => {
       notFound();
     }
 
-    const listingLayout = resolvePageListingLayout(page.type);
-
-    if (listingLayout) {
-      const { content } = getLocalizedContent(page.localizedContent, locale);
-
-      return (
-        <PageListing
-          layout={listingLayout}
-          title={content.title ?? undefined}
-          content={content}
-          searchParams={resolvedSearchParams}
-        />
-      );
-    }
-
-    return <Page page={page} searchParams={resolvedSearchParams} />;
+    return <PageByType page={page} searchParams={resolvedSearchParams} />;
   } catch (error) {
     console.error(error);
     notFound();

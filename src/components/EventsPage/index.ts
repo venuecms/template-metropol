@@ -1,1 +1,1 @@
-export { EventsListSection } from "./EventsListSection";
+export { EventsListSection, EventsListSkeleton } from "./EventsListSection";

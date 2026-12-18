@@ -20,7 +20,7 @@ function EventsListError() {
   );
 }
 
-function EventsListSkeleton() {
+export function EventsListSkeleton() {
   return (
     <TwoColumnLayout>
       <ColumnLeft className="text-sm text-secondary">

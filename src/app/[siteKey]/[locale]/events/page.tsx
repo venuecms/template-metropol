@@ -1,8 +1,10 @@
 import { getGenerateMetadata } from "@/lib";
 import { Params } from "@/types";
-import { getPage } from "@venuecms/sdk-next";
+import { type SearchParams, getPage } from "@venuecms/sdk-next";
+import { Suspense } from "react";
 
-import { EventsListSection } from "@/components/EventsPage";
+import { EventsListSection, EventsListSkeleton } from "@/components/EventsPage";
+import { PageByType } from "@/components/Page/PageByType";
 import { setupSSR } from "@/components/utils";
 
 export const generateMetadata = getGenerateMetadata(
@@ -10,11 +12,33 @@ export const generateMetadata = getGenerateMetadata(
   { sectionTitle: { namespace: "events", key: "events" } },
 );
 
-const EventsPage = async ({ params }: { params: Promise<Params> }) => {
+type EventsPageProps = {
+  params: Promise<Params>;
+  // Read here and handed down because only a route segment can: a listing block
+  // sits too deep inside the content to ask for the URL it is being paged by.
+  searchParams: Promise<SearchParams>;
+};
+
+const EventsPage = ({ params, searchParams }: EventsPageProps) => (
+  <Suspense fallback={<EventsListSkeleton />}>
+    <EventsContent params={params} searchParams={searchParams} />
+  </Suspense>
+);
+
+// The nav sends a root page slugged "events" here rather than to /p/events,
+// so that page is drawn as its type says. A site without one gets the
+// template's own list of upcoming events.
+const EventsContent = async ({ params, searchParams }: EventsPageProps) => {
   const { locale } = await params;
   await setupSSR({ params });
 
-  return <EventsListSection locale={locale} />;
+  const { data: page } = await getPage({ slug: "events" });
+
+  if (!page) {
+    return <EventsListSection locale={locale} />;
+  }
+
+  return <PageByType page={page} searchParams={await searchParams} />;
 };
 
 export default EventsPage;
