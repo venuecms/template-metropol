@@ -45,6 +45,19 @@ export default async function proxy(request: NextRequest) {
     return NextResponse.rewrite(new URL("/not-found", request.url));
   }
 
+  // Nothing is served under /.well-known, so say so with a plain 404. Left to
+  // the app, a path like /.well-known/ai-catalog.json reaches the
+  // [siteKey]/[locale] route as site ".well-known", whose not-found comes
+  // too late to change the status: agents and auditors asking for a manifest
+  // got a 200 HTML page. A file put in public/.well-known later must be let
+  // through here first.
+  if (url.pathname.startsWith("/.well-known/")) {
+    return new NextResponse("Not Found", {
+      status: 404,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+
   if (url.pathname === "/favicon.svg") {
     const siteKey = await siteKeyOf(host);
 
@@ -102,6 +115,8 @@ export const config = {
   // Match only internationalized pathnames
   matcher: [
     "/favicon.svg",
+    // Skipped by the last pattern for its dots; see the 404 above.
+    "/.well-known/:path*",
     "/(.*rss\\.xml)",
     "/((?!node/|auth/|_next/|_static/|_vercel|_axiom/|media/|[\\w-]+\\.\\w+|.*\\..*).*)",
   ],
