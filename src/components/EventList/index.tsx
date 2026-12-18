@@ -32,6 +32,27 @@ export const EventsList = ({
 };
 
 /**
+ * The `sizes` for an image filling one column of an events grid laid across
+ * the page: one column on phones, two from `sm`, `columns` from `lg`. Worked
+ * from the body's side padding (1.5rem, 3rem from `sm`), its 96rem cap and the
+ * grid's 2rem gap, so the browser fetches a file the width the card is drawn
+ * rather than the width of the screen.
+ */
+export const gridImageSizes = (columns: 3 | 4) => {
+  const gaps = (columns - 1) * 32;
+  const widest = Math.floor((1536 - 96 - gaps) / columns);
+  return [
+    `(min-width: 1536px) ${widest}px`,
+    `(min-width: 1024px) calc((100vw - ${96 + gaps}px) / ${columns})`,
+    "(min-width: 640px) calc((100vw - 128px) / 2)",
+    "calc(100vw - 48px)",
+  ].join(", ");
+};
+
+/** `sizes` for a listing image at its own width: 20rem from `sm`. */
+const LIST_IMAGE_SIZES = "(min-width: 640px) 320px, calc(100vw - 48px)";
+
+/**
  * The homepage's event grid: three columns with images from `sm` up, one on
  * phones, each card sliding up in turn as the grid appears. Shared so a page
  * typed as an event listing draws its records exactly as the homepage does.
@@ -41,12 +62,15 @@ export const EventsGrid = ({
   site,
   className,
   imageAspect,
+  imageSizes = gridImageSizes(3),
 }: {
   events: Event[];
   site: Site;
   className?: string;
   /** The cards' image ratio; 16:9 unless given. */
   imageAspect?: VenueImageAspect;
+  /** The images' `sizes`; three columns' worth unless given. */
+  imageSizes?: string;
 }) => (
   <EventsList className={cn("gap-y-4 lg:grid-cols-3", className)}>
     {events.map((event, index) => (
@@ -63,6 +87,7 @@ export const EventsGrid = ({
           withImage
           imageClassName="sm:w-full"
           imageAspect={imageAspect}
+          imageSizes={imageSizes}
           imageCredit={false}
           locationToEvent
           locationNameOnly
@@ -81,6 +106,7 @@ export const ListEvent = ({
   className,
   imageClassName,
   imageAspect = "video",
+  imageSizes,
   imageCredit = true,
   locationToEvent = false,
   locationNameOnly = false,
@@ -95,6 +121,13 @@ export const ListEvent = ({
   imageClassName?: string;
   /** The image's ratio; 16:9 unless given. */
   imageAspect?: VenueImageAspect;
+  /**
+   * The image's `sizes`, for the browser to pick a file the width it is
+   * drawn. Unless given, its own width: 20rem from `sm`. A caller that widens
+   * the image with `imageClassName` passes the width it gives it; left out
+   * there, it falls back to the full screen width.
+   */
+  imageSizes?: string;
   /** Whether the image shows its photo credit; the grid turns it off. */
   imageCredit?: boolean;
   /** Whether the location links to the event page instead of its map. */
@@ -131,6 +164,11 @@ export const ListEvent = ({
               filter
               withCredit={imageCredit}
               overlayOpacity={overlayOpacity}
+              props={{
+                sizes:
+                  imageSizes ??
+                  (imageClassName ? "100vw" : LIST_IMAGE_SIZES),
+              }}
             />
           </Link>
         </div>

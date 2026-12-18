@@ -9,7 +9,7 @@ import {
 import { getTranslations } from "next-intl/server";
 import { connection } from "next/server";
 
-import { EventsList, ListEvent } from "@/components/EventList";
+import { EventsList, ListEvent, gridImageSizes } from "@/components/EventList";
 import { ListProduct } from "@/components/ListProduct";
 
 import {
@@ -104,6 +104,7 @@ export async function RelatedForProduct({
                   withImage
                   imageClassName="sm:w-full"
                   imageAspect="classic"
+                  imageSizes={gridImageSizes(PER_ROW)}
                   imageCredit={false}
                   locationToEvent
                 />

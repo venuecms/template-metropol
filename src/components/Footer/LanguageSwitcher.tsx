@@ -36,6 +36,10 @@ export const LanguageSwitcher = ({ locales }: { locales: Locale[] }) => {
                   lang={locale}
                   title={nativeName(locale)}
                   aria-current="true"
+                  // Marked by an underline, not by dimming the others: the
+                  // footer text is only just above contrast on some themes
+                  // (5.6:1 on Metropol's blue), with no room to fade it.
+                  className="underline underline-offset-4"
                 >
                   {locale}
                 </span>
@@ -51,7 +55,7 @@ export const LanguageSwitcher = ({ locales }: { locales: Locale[] }) => {
                 lang={locale}
                 hrefLang={locale}
                 title={nativeName(locale)}
-                className="opacity-70 transition-opacity hover:opacity-100"
+                className="hover:underline hover:underline-offset-4"
               >
                 {locale}
               </Link>

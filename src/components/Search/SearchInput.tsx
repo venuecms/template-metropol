@@ -1,6 +1,6 @@
 import { SearchIcon, X } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef } from "react";
+import { useEffect, useId, useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -11,6 +11,10 @@ export const SearchInput = ({ className }: { className?: string }) => {
   const t = useTranslations("menu");
   const { query, setQuery, reset, isActive, setActive } = useSearchQuery();
 
+  // Generated, not fixed: the nav renders in both the desktop and the mobile
+  // header (CSS shows one), so a fixed id would be on the page twice.
+  const inputId = useId();
+  const fieldId = useId();
   const inputRef = useRef<HTMLInputElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const openButtonRef = useRef<HTMLButtonElement>(null);
@@ -41,14 +45,14 @@ export const SearchInput = ({ className }: { className?: string }) => {
         onClick={() => setActive(true)}
         aria-label={t("search")}
         aria-expanded={isActive}
-        aria-controls="nav-search-field"
+        aria-controls={fieldId}
         className="flex shrink-0 items-center"
       >
         <SearchIcon className="size-[1.5em]" aria-hidden />
       </button>
       <div
         ref={fieldRef}
-        id="nav-search-field"
+        id={fieldId}
         // Collapsed to no width while closed; inert keeps its field and close
         // button out of the tab order and away from screen readers until then.
         inert={!isActive}
@@ -57,11 +61,11 @@ export const SearchInput = ({ className }: { className?: string }) => {
           isActive ? "w-full" : "w-0",
         )}
       >
-        <label className="sr-only" htmlFor="nav-search">
+        <label className="sr-only" htmlFor={inputId}>
           {t("search")}
         </label>
         <Input
-          id="nav-search"
+          id={inputId}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
