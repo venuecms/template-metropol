@@ -12,12 +12,16 @@ export const SearchInput = ({ className }: { className?: string }) => {
   const { query, setQuery, reset, isActive, setActive } = useSearchQuery();
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const openButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (isActive) {
       inputRef.current?.focus();
-    } else {
-      inputRef.current?.blur();
+    } else if (fieldRef.current?.contains(document.activeElement)) {
+      // Closed from inside the field (its close button, Escape): hand focus
+      // back to the button that opened it rather than dropping it on <body>.
+      openButtonRef.current?.focus();
     }
   }, [isActive]);
 
@@ -31,8 +35,23 @@ export const SearchInput = ({ className }: { className?: string }) => {
         isActive && "absolute left-0 w-full gap-4",
       )}
     >
-      <SearchIcon className="size-[1.5em]" onClick={() => setActive(true)} />
+      <button
+        ref={openButtonRef}
+        type="button"
+        onClick={() => setActive(true)}
+        aria-label={t("search")}
+        aria-expanded={isActive}
+        aria-controls="nav-search-field"
+        className="flex shrink-0 items-center"
+      >
+        <SearchIcon className="size-[1.5em]" aria-hidden />
+      </button>
       <div
+        ref={fieldRef}
+        id="nav-search-field"
+        // Collapsed to no width while closed; inert keeps its field and close
+        // button out of the tab order and away from screen readers until then.
+        inert={!isActive}
         className={cn(
           "grid grid-cols-[1fr,auto] items-center gap-4 overflow-hidden transition-[width] duration-300 ease-in-out",
           isActive ? "w-full" : "w-0",
@@ -45,13 +64,25 @@ export const SearchInput = ({ className }: { className?: string }) => {
           id="nav-search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              reset();
+            }
+          }}
           ref={inputRef}
           // pb nudges the text up: Metropol's custom font carries extra space
           // above its capitals, which sits them low in a centered line. In em
           // so the nudge scales with the fluid type size.
           className="h-[1.5em] border-primary bg-primary px-2 pb-[0.15em] pt-0 leading-none text-background"
         />
-        <X onClick={reset} className="size-[1.5em]" />
+        <button
+          type="button"
+          onClick={reset}
+          aria-label={t("close_search")}
+          className="flex items-center"
+        >
+          <X className="size-[1.5em]" aria-hidden />
+        </button>
       </div>
     </div>
   );

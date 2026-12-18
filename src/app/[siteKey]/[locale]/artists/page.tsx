@@ -5,8 +5,9 @@ import { getPage } from "@venuecms/sdk-next";
 import { ProfilesListSection } from "@/components/ArtistsPage";
 import { setupSSR } from "@/components/utils";
 
-export const generateMetadata = getGenerateMetadata(() =>
-  getPage({ slug: "artists" }),
+export const generateMetadata = getGenerateMetadata(
+  () => getPage({ slug: "artists" }),
+  { sectionTitle: { namespace: "profiles", key: "profiles" } },
 );
 
 const ArtistsPage = async ({

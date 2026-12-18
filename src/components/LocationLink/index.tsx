@@ -11,7 +11,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * An event's location. With `href` it links there (e.g. the event's own page)
- * without the map pin; otherwise it links to the location's map, if it has one.
+ * without the map pin, for the pointer only: that page already has a link of
+ * its own in the listing, so keyboards and screen readers get the location as
+ * plain text; otherwise it links to the location's map, if it has one.
  * With `nameOnly` it shows just the location's name, without city or country.
  */
 export const LocationLink = ({
@@ -29,9 +31,19 @@ export const LocationLink = ({
 
   if (href) {
     return (
-      <Link href={href} className={cn("text-secondary", className)}>
-        <LocationDisplay location={location} nameOnly={nameOnly} />
-      </Link>
+      <>
+        <Link
+          href={href}
+          className={cn("text-secondary", className)}
+          aria-hidden
+          tabIndex={-1}
+        >
+          <LocationDisplay location={location} nameOnly={nameOnly} />
+        </Link>
+        <span className="sr-only">
+          <LocationDisplay location={location} nameOnly={nameOnly} />
+        </span>
+      </>
     );
   }
 

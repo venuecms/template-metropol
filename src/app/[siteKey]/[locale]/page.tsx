@@ -21,13 +21,23 @@ export const generateMetadata = async ({
     return {};
   }
 
-  const metadata = getLocalizedMetadata({
-    locale,
-    site,
-    overrides: {
-      content: site.description ?? undefined,
-    },
-  });
+  // The description edited under Site Settings is the website's localized
+  // content: the same text SiteContent shows on the homepage. Fall back to the
+  // site-level description only when the website has none, as SiteContent does.
+  const webSite = site.webSites?.[0];
+  const metadata = webSite?.localizedContent?.length
+    ? getLocalizedMetadata({
+        locale,
+        site,
+        item: { localizedContent: webSite.localizedContent },
+      })
+    : getLocalizedMetadata({
+        locale,
+        site,
+        overrides: {
+          content: site.description ?? undefined,
+        },
+      });
 
   return metadata;
 };

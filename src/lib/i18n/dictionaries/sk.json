@@ -1,7 +1,9 @@
 {
   "menu": {
     "search": "Hľadať",
+    "close_search": "Zavrieť vyhľadávanie",
     "menu": "Menu",
+    "close_menu": "Zavrieť menu",
     "pages": "Stránky",
     "language": "Jazyk"
   },

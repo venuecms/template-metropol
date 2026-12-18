@@ -7,6 +7,7 @@ import { QueryProvider } from "@/lib/providers/QueryProvider";
 import { VenueProvider } from "@/lib/utils/VenueProvider";
 
 import { Footer } from "@/components/Footer";
+import { HtmlLang } from "@/components/HtmlLang";
 import { NavigationProgress } from "@/components/NavigationProgress";
 import { SearchProvider } from "@/components/Search/provider";
 import { SearchResultsLayout } from "@/components/SearchResults";
@@ -32,6 +33,7 @@ const LayoutContent = async ({
     <NextIntlClientProvider locale={locale} messages={messages}>
       <QueryProvider>
         <VenueProvider siteKey={siteKey}>
+          <HtmlLang locale={locale} />
           <SearchProvider>
             <Suspense fallback={null}>
               <NavigationProgress />
@@ -39,7 +41,11 @@ const LayoutContent = async ({
             <Suspense fallback={<Loading />}>
               <ThemedBody siteKey={siteKey}>
                 <SiteHeader />
-                <SearchResultsLayout>{children}</SearchResultsLayout>
+                {/* A flex column like its parent, so the page's sections
+                    lay out as they did when they were the parent's items. */}
+                <main className="flex flex-col">
+                  <SearchResultsLayout>{children}</SearchResultsLayout>
+                </main>
                 <Footer />
               </ThemedBody>
             </Suspense>

@@ -5,8 +5,8 @@ import { MenuIcon, SearchIcon, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReactNode, useState } from "react";
 
-import { Link } from "@/lib/i18n";
 
+import { NavLink } from "./NavLink";
 import type { NavItem } from "./items";
 
 export const NavMenuMobile = ({
@@ -26,8 +26,8 @@ export const NavMenuMobile = ({
       <div className="flex gap-8">
         {/* <SearchIcon className="size-6" /> */}
         <Dialog.Root open={open} onOpenChange={setOpen}>
-          <Dialog.Trigger>
-            <MenuIcon className="size-[calc(var(--sm)*1.5)]" />
+          <Dialog.Trigger aria-label={t("menu")}>
+            <MenuIcon className="size-[calc(var(--sm)*1.5)]" aria-hidden />
           </Dialog.Trigger>
 
           <Dialog.Portal>
@@ -39,8 +39,8 @@ export const NavMenuMobile = ({
                   {logo}
                   <div className="flex flex-row gap-8">
                     {/* <SearchIcon className="size-6" /> */}
-                    <Dialog.Close>
-                      <X className="size-[calc(var(--sm)*1.5)]" />
+                    <Dialog.Close aria-label={t("close_menu")}>
+                      <X className="size-[calc(var(--sm)*1.5)]" aria-hidden />
                     </Dialog.Close>
                   </div>
                 </header>
@@ -52,18 +52,18 @@ export const NavMenuMobile = ({
                   >
                     {items.map((item) => (
                       <li key={item.id} className="flex flex-col gap-6">
-                        <Link href={item.href} target={item.target}>
+                        <NavLink href={item.href} target={item.target}>
                           {item.title}
-                        </Link>
+                        </NavLink>
                         {/* Laid out in full: a full-screen menu has room, and
                             a tap-to-open level would be one more step. */}
                         {item.children.length ? (
                           <ul className="flex flex-col gap-6 pl-4 opacity-50">
                             {item.children.map((child) => (
                               <li key={child.id}>
-                                <Link href={child.href} target={child.target}>
+                                <NavLink href={child.href} target={child.target}>
                                   {child.title}
-                                </Link>
+                                </NavLink>
                               </li>
                             ))}
                           </ul>

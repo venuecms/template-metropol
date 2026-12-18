@@ -15,6 +15,10 @@ import { cn } from "@/lib/utils";
  * inside with a staggered entrance (a grid's cards) plays it then too.
  *
  * Content already in view on mount is left alone; its animations have played.
+ *
+ * Held content stays in the accessibility tree: it is page content, only not
+ * yet faded in. Keyboard focus landing inside releases it at once, so a
+ * focused link is never invisible while the browser scrolls it to the edge.
  */
 export const RevealOnScroll = ({
   children,
@@ -62,6 +66,9 @@ export const RevealOnScroll = ({
   return (
     <div
       ref={ref}
+      onFocus={() => {
+        if (state === "held") setState("shown");
+      }}
       className={cn(
         state === "held" && "opacity-0 [&_*]:!animate-none",
         state === "shown" && "animate-slide-up",
