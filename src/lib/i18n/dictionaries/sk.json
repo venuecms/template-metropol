@@ -53,7 +53,9 @@
     "pagination": "Stránkovanie",
     "previous_page": "Predchádzajúca strana",
     "next_page": "Ďalšia strana",
-    "listing_pagination": "Stránkovanie: {label}"
+    "listing_pagination": "Stránkovanie: {label}",
+    "page": "Strana {page}",
+    "listing_pages": "{label} – strany"
   },
   "listings": {
     "events": "Podujatia",

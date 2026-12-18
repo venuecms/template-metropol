@@ -57,11 +57,16 @@ export const PageListing = ({
       case "products":
         return <section className="pb-20 pt-6">{children}</section>;
       // Full width, so the body's event listings get the homepage's grid.
+      // Positioned so the listing's page numbers can sit level with the title,
+      // and marked so paging goes back to the top of the page, as a listing
+      // that owns its page does, rather than to the records in it.
       case "events":
         return (
           <FullWidthLayout>
-            {title ? <p className="text-sm text-primary">{title}</p> : null}
-            {children}
+            <div data-listing-page className="relative flex flex-col gap-12">
+              {title ? <p className="text-sm text-primary">{title}</p> : null}
+              {children}
+            </div>
           </FullWidthLayout>
         );
       case "profiles":

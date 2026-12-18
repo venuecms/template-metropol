@@ -288,3 +288,51 @@ html.darkGreyCM {
     padding-left: 1em;
   }
 }
+
+/* Paging a listing swipes its records aside: forward, the page leaves to the
+   left as the next comes in from the right; back, the other way. Tagged by the
+   pager links and applied by PageSwipe. */
+::view-transition-old(.page-forward),
+::view-transition-old(.page-back),
+::view-transition-new(.page-forward),
+::view-transition-new(.page-back) {
+  animation: 350ms ease-in-out both page-swipe;
+}
+::view-transition-old(.page-forward) {
+  --page-swipe-from: 0;
+  --page-swipe-to: -100vw;
+}
+::view-transition-new(.page-forward) {
+  --page-swipe-from: 100vw;
+  --page-swipe-to: 0;
+}
+::view-transition-old(.page-back) {
+  --page-swipe-from: 0;
+  --page-swipe-to: 100vw;
+}
+::view-transition-new(.page-back) {
+  --page-swipe-from: -100vw;
+  --page-swipe-to: 0;
+}
+@keyframes page-swipe {
+  from {
+    translate: var(--page-swipe-from);
+  }
+  to {
+    translate: var(--page-swipe-to);
+  }
+}
+
+/* The overlay would otherwise swallow clicks for as long as a swipe runs. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+  }
+}

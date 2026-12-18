@@ -31,6 +31,7 @@ import { useTranslations } from "next-intl";
 import { EventsGrid, EventsList, ListEvent } from "@/components/EventList";
 import { ListProduct } from "@/components/ListProduct";
 import { ListPage, PagesList } from "@/components/PageList";
+import { PageNumbers } from "@/components/Pagination/PageNumbers";
 import { ProfilesGrid } from "@/components/ProfilesGrid";
 import {
   resolveNewsArticleHref,
@@ -90,6 +91,9 @@ export const EventGridListingBlock = ({
       pagination={pagination}
       records={records}
       label={t("events")}
+      // Out of flow, up level with the page title that `PageListing` frames
+      // the events page with.
+      pageNumbersClassName="absolute right-0 top-0 text-primary"
     >
       <EventsGrid events={records} site={site} className="py-4" />
     </PaginatedListing>
