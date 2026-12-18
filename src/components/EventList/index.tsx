@@ -120,7 +120,11 @@ export const ListEvent = ({
         <div
           className={cn("w-full pb-3 sm:w-80 sm:max-w-full", imageClassName)}
         >
-          <Link href={`/events/${event.slug}`}>
+          {/* The title below is the card's one link for keyboards and screen
+              readers; this one, like the date's, is there for the pointer.
+              Several links to one page with different names read as several
+              destinations. */}
+          <Link href={`/events/${event.slug}`} aria-hidden tabIndex={-1}>
             <VenueImage
               image={displayImage}
               aspect={imageAspect}

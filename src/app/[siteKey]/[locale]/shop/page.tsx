@@ -5,8 +5,9 @@ import { getPage } from "@venuecms/sdk-next";
 import { ProductsListSection } from "@/components/ShopPage";
 import { setupSSR } from "@/components/utils";
 
-export const generateMetadata = getGenerateMetadata(() =>
-  getPage({ slug: "shop" }),
+export const generateMetadata = getGenerateMetadata(
+  () => getPage({ slug: "shop" }),
+  { sectionTitle: { namespace: "shop", key: "shop" } },
 );
 
 const ProductsPage = async ({

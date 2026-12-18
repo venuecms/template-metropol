@@ -2,8 +2,8 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 
-import { Link } from "@/lib/i18n";
 
+import { NavLink } from "./NavLink";
 import type { NavItem } from "./items";
 
 /**
@@ -49,14 +49,15 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
         }
       }}
     >
-      <Link
+      <NavLink
         ref={linkRef}
         href={item.href}
         target={item.target}
         aria-controls={panelId}
+        aria-expanded={open}
       >
         {item.title}
-      </Link>
+      </NavLink>
 
       {/*
         Padded rather than offset with a margin, so the pointer crossing from
@@ -80,13 +81,13 @@ export const NavDropdown = ({ item }: { item: NavItem }) => {
               in the section and its landing page is a click away from it. */}
           {[item, ...item.children].map((child) => (
             <li key={child.id}>
-              <Link
+              <NavLink
                 href={child.href}
                 target={child.target}
                 className="whitespace-nowrap hover:opacity-70"
               >
                 {child.title}
-              </Link>
+              </NavLink>
             </li>
           ))}
         </ul>

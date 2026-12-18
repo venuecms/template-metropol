@@ -1,7 +1,9 @@
 {
   "menu": {
     "search": "Buscar",
+    "close_search": "Cerrar búsqueda",
     "menu": "Menú",
+    "close_menu": "Cerrar menú",
     "pages": "Páginas",
     "language": "Idioma"
   },

@@ -138,10 +138,19 @@ const FilterSelect = ({
   results: Record<FilterType, Array<any>>;
 }) => {
   return (
-    <li className="flex gap-8" onClick={() => setFilter(value)}>
-      {currentValue === value ? <span>→</span> : null}
-      {children}
-      <span>[ {results[value]?.length ?? 0} ]</span>
+    <li>
+      {/* A toggle among the filters: pressed is the one showing. The arrow
+          says the same thing to the eye, so it is hidden from screen readers. */}
+      <button
+        type="button"
+        aria-pressed={currentValue === value}
+        onClick={() => setFilter(value)}
+        className="flex gap-8 text-left"
+      >
+        {currentValue === value ? <span aria-hidden>→</span> : null}
+        {children}
+        <span>[ {results[value]?.length ?? 0} ]</span>
+      </button>
     </li>
   );
 };
