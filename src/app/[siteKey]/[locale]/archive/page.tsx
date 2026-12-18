@@ -1,11 +1,15 @@
 import { getGenerateMetadata } from "@/lib";
 import { Params } from "@/types";
-import { getLocalizedContent } from "@venuecms/sdk-next";
+import { type SearchParams, getLocalizedContent } from "@venuecms/sdk-next";
 import { getEvents, getPage, getSite } from "@venuecms/sdk-next";
 import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
 
 import { EventsList, ListEvent } from "@/components/EventList";
+import { EventsListSkeleton } from "@/components/EventsPage";
+import { PageByType, drawsByType } from "@/components/Page/PageByType";
 import { SubPages } from "@/components/Page/SubPages";
 import { Pagination } from "@/components/Pagination";
 import { PageSwipe } from "@/components/Pagination/PageSwipe";
@@ -19,17 +23,32 @@ export const generateMetadata = getGenerateMetadata(
 
 const ITEMS_PER_PAGE = 50;
 
-const ArchivePage = async ({
-  params,
-  searchParams,
-}: {
+type ArchivePageProps = {
   params: Promise<Params>;
-  searchParams: Promise<{ page: string }>;
-}) => {
+  searchParams: Promise<SearchParams>;
+};
+
+const ArchivePage = ({ params, searchParams }: ArchivePageProps) => (
+  <Suspense fallback={<EventsListSkeleton />}>
+    <ArchiveContent params={params} searchParams={searchParams} />
+  </Suspense>
+);
+
+const ArchiveContent = async ({ params, searchParams }: ArchivePageProps) => {
   const { locale } = await params;
   await setupSSR({ params });
 
+  // As at /events: a root page slugged "archive" is linked here, so it is
+  // drawn as its type says, unless it has nothing to draw.
+  const { data: archivePage } = await getPage({ slug: "archive" });
+
+  if (drawsByType(archivePage, locale)) {
+    return <PageByType page={archivePage} searchParams={await searchParams} />;
+  }
+
   const currentPage = parseInt((await searchParams)?.page as string, 10) || 0;
+
+  await connection();
 
   // Round down to nearest minute for better cache hits
   const now = new Date();
