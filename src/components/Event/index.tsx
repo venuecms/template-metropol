@@ -26,12 +26,7 @@ import {
 import { VenueImage } from "@/components/VenueImage";
 
 import { TicketList } from "../TicketList";
-import {
-  formatDate,
-  formatDateRange,
-  formatTime,
-  isMultiDayEvent,
-} from "../utils";
+import { DateRange, Time, TimesLabel } from "./CachedDates";
 import { SubEvents } from "./SubEvents";
 import { WhileUpcoming } from "./WhileUpcoming";
 
@@ -83,15 +78,16 @@ export const Event = ({
 
   const icon = siteIconOf(site);
 
-  const eventDate = (template: string) =>
-    formatDateRange({
-      start: event.startDate,
-      end: event.endDate,
-      withTime: false,
-      template,
-      timeZone: site.timeZone!,
-      locale,
-    });
+  const eventDate = (template: string) => (
+    <DateRange
+      start={event.startDate}
+      end={event.endDate}
+      withTime={false}
+      template={template}
+      timeZone={site.timeZone!}
+      locale={locale}
+    />
+  );
 
   return (
     <article className="flex flex-col gap-12 pb-6 pt-6 lg:gap-16 lg:pb-24">
@@ -127,7 +123,11 @@ export const Event = ({
                 range still gets one. */}
               {event.hasTime ? (
                 <span className="ml-[3ch]">
-                  {formatTime({ date: event.startDate, timeZone, locale })}
+                  <Time
+                    date={event.startDate}
+                    timeZone={timeZone}
+                    locale={locale}
+                  />
                 </span>
               ) : null}
             </span>
@@ -320,10 +320,15 @@ const EventTimes = ({
   const locale = useLocale();
   const t = useTranslations("events");
 
-  const label = (date: string) =>
-    isMultiDayEvent({ start, end, timeZone })
-      ? formatDate({ date, template: "d MMMM", timeZone, locale })
-      : formatTime({ date, timeZone, locale });
+  const label = (date: string) => (
+    <TimesLabel
+      date={date}
+      start={start}
+      end={end}
+      timeZone={timeZone}
+      locale={locale}
+    />
+  );
 
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-2">

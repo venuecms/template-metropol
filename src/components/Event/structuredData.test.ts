@@ -228,6 +228,54 @@ describe("structuredDateOf", () => {
       }),
     ).toBe("2027-02-27");
   });
+
+  it("writes a zone behind UTC with a minus, and UTC itself as Z", () => {
+    expect(
+      structuredDateOf({
+        date: "2027-01-15T01:30:00.000Z",
+        hasTime: true,
+        timeZone: "America/New_York",
+      }),
+    ).toBe("2027-01-14T20:30:00-05:00");
+    expect(
+      structuredDateOf({
+        date: "2027-01-15T01:30:00.000Z",
+        hasTime: true,
+        timeZone: "UTC",
+      }),
+    ).toBe("2027-01-15T01:30:00Z");
+  });
+
+  it("keeps a half-hour offset", () => {
+    expect(
+      structuredDateOf({
+        date: "2027-01-15T12:00:00.000Z",
+        hasTime: true,
+        timeZone: "Asia/Kolkata",
+      }),
+    ).toBe("2027-01-15T17:30:00+05:30");
+  });
+
+  it("never reads the clock, which Next refuses while prerendering", () => {
+    const RealDate = Date;
+    let clockReads = 0;
+    globalThis.Date = class extends RealDate {
+      constructor(...args: unknown[]) {
+        if (args.length === 0) clockReads++;
+        super(...(args as [string]));
+      }
+    } as DateConstructor;
+    try {
+      structuredDateOf({
+        date: "2027-06-01T17:00:00.000Z",
+        hasTime: true,
+        timeZone: "Europe/Bratislava",
+      });
+    } finally {
+      globalThis.Date = RealDate;
+    }
+    expect(clockReads).toBe(0);
+  });
 });
 
 describe("plainTextOf", () => {
