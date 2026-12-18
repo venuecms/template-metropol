@@ -64,6 +64,8 @@ export const NewsSidebarList = ({
         <Link
           key={item.slug}
           href={`/news/${item.slug}`}
+          // Marked for screen readers as well as by color.
+          aria-current={item.slug === currentSlug ? "page" : undefined}
           className={cn(
             "hover:text-primary",
             item.slug === currentSlug ? "text-primary" : "text-secondary",

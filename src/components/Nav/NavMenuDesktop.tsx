@@ -1,11 +1,11 @@
 "use client";
 
-import { Link } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 
 import { SearchInput } from "../Search/SearchInput";
 import { useSearchQuery } from "../Search/provider";
 import { NavDropdown } from "./NavDropdown";
+import { NavLink } from "./NavLink";
 import type { NavItem } from "./items";
 
 export const NavMenuDesktop = ({
@@ -34,9 +34,9 @@ export const NavMenuDesktop = ({
               <NavDropdown key={item.id} item={item} />
             ) : (
               <li key={item.id}>
-                <Link href={item.href} target={item.target}>
+                <NavLink href={item.href} target={item.target}>
                   {item.title}
-                </Link>
+                </NavLink>
               </li>
             ),
           )}
