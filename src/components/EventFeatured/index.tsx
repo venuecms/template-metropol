@@ -121,7 +121,13 @@ export const EventFeatured = ({
             // The title is set against the tint, so it stays under the pointer.
             holdFilter
             withCredit={false}
-            props={{ sizes: "100vw" }}
+            // The first one fills the screen under the header, so it is the
+            // page's largest paint: fetched at once and ahead of other images,
+            // with a preload, rather than lazily once laid out.
+            props={{
+              sizes: "100vw",
+              ...(first ? { preload: true, fetchPriority: "high" } : {}),
+            }}
           />
         </div>
         {/* A screen in the tint over the picture so the title reads against
