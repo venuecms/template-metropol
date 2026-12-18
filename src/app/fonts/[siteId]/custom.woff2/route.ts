@@ -1,7 +1,7 @@
 import { MEDIA_ORIGIN, customFontPath } from "@/lib/media";
 
-const YEAR = "public, max-age=31536000, immutable";
-const HOUR = "public, max-age=3600";
+const YEAR = "public, max-age=31536000, s-maxage=31536000, immutable";
+const HOUR = "public, max-age=3600, s-maxage=3600";
 
 /**
  * A site's custom font, served with a cache lifetime of our own. Under /media
