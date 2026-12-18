@@ -7,6 +7,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
+import { isPastEvent } from "@/components/Event/past";
 import { EventsList, ListEvent } from "@/components/EventList";
 import { EventsListSkeleton } from "@/components/EventsPage";
 import { PageByType, drawsByType } from "@/components/Page/PageByType";
@@ -76,6 +77,12 @@ const ArchiveContent = async ({ params, searchParams }: ArchivePageProps) => {
     ? getLocalizedContent(page.localizedContent, locale).content.title
     : t("archive");
 
+  // The endpoint's `lt` bounds the start, so an event under way comes back
+  // too; it belongs in the archive only once it has ended. Paging still counts
+  // what the endpoint returned, which is what its pages are made of.
+  const pastEvents =
+    events?.records.filter((event) => isPastEvent(event, now)) ?? [];
+
   // Calculate total pages
   const totalPages = events?.count
     ? Math.ceil(events.count / ITEMS_PER_PAGE)
@@ -88,9 +95,9 @@ const ArchiveContent = async ({ params, searchParams }: ArchivePageProps) => {
       </ColumnLeft>
       <ColumnRight>
         <PageSwipe key={currentPage}>
-          {events?.records.length ? (
+          {pastEvents.length ? (
             <EventsList>
-              {events.records.map((event) => (
+              {pastEvents.map((event) => (
                 <ListEvent
                   key={event.id}
                   event={event}
