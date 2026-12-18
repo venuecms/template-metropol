@@ -1,5 +1,4 @@
 import { getSite } from "@venuecms/sdk-next";
-import { ThemeProvider } from "next-themes";
 import {
   Atkinson_Hyperlegible_Next,
   Cardo,
@@ -23,6 +22,7 @@ import {
   IMAGE_FALLBACK_CLASS,
 } from "@/components/VenueImage";
 
+import { ThemeProvider } from "./ThemeProvider";
 import { buildThemeColorOverrideCss } from "./colors";
 import { buildImageFallbackCss } from "./imageFallback";
 import { buildLogoScaleCss } from "./logoScale";
