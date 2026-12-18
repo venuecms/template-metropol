@@ -11,8 +11,9 @@ import { Pagination } from "@/components/Pagination";
 import { ColumnLeft, ColumnRight, TwoColumnLayout } from "@/components/layout";
 import { setupSSR } from "@/components/utils";
 
-export const generateMetadata = getGenerateMetadata(() =>
-  getPage({ slug: "archive" }),
+export const generateMetadata = getGenerateMetadata(
+  () => getPage({ slug: "archive" }),
+  { sectionTitle: { namespace: "events", key: "archive" } },
 );
 
 const ITEMS_PER_PAGE = 50;

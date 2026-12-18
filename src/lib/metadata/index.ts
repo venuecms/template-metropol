@@ -6,6 +6,7 @@ import {
   getLocalizedContent,
 } from "@venuecms/sdk-next";
 import { getSite } from "@venuecms/sdk-next";
+import { getTranslations } from "next-intl/server";
 import removeMarkdown from "remove-markdown";
 
 import { getPublicImage, setupSSR } from "@/components/utils";
@@ -26,40 +27,69 @@ type Metadata = {
   shortContent: string;
 };
 
+/**
+ * The site's own description in the given locale, as plain text: the
+ * description edited under Site Settings (the website's localized content,
+ * the text the homepage shows), or the site-level description when the
+ * website has none. Undefined when both are empty.
+ */
+export const getSiteDescription = (site: Site, locale: string) => {
+  const webSite = site.webSites?.[0];
+  const text = webSite?.localizedContent?.length
+    ? getLocalizedContent(webSite.localizedContent, locale).content?.content
+    : site.description;
+
+  return (text && removeMarkdown(text).trim()) || undefined;
+};
+
 export const getLocalizedMetadata = ({
   locale,
   item,
   site,
   overrides = {},
+  fallbackTitle,
 }: {
   locale: string;
   item?: LocalizedItem;
   site: Site;
   overrides?: Partial<Metadata>;
+  /** The title to use when the item has none, or there is no item. */
+  fallbackTitle?: string;
 }) => {
   const { content } = item?.localizedContent
     ? getLocalizedContent(item?.localizedContent, locale)
     : {};
 
   const {
-    title,
+    title: itemTitle,
     content: description,
     shortContent,
     metaTitle,
     metaDescription,
     keywords,
   } = content ?? overrides;
+  const title = itemTitle || fallbackTitle;
+
+  // Plain text of the item's body, or undefined when it holds none: a body that
+  // is only an embed or blank lines strips down to whitespace.
+  const plainDescription =
+    (description && removeMarkdown(description).trim()) || undefined;
+
+  // When the item has no text of its own, describe it with the site's.
+  const siteDescription = getSiteDescription(site, locale);
 
   const getOpenGraphFromLocalizedContent = (item?: LocalizedItem) => {
     const imageUrl = item?.image && getPublicImage(item.image);
     const siteImageUrl = site.image && getPublicImage(site.image);
 
-    const trimDescription = description
-      ? removeMarkdown(description).split("\n")[0]
-      : undefined;
+    const trimDescription = plainDescription?.split("\n")[0];
     return {
       title: metaTitle || title,
-      description: metaDescription || shortContent || trimDescription,
+      description:
+        metaDescription ||
+        shortContent ||
+        trimDescription ||
+        siteDescription?.split("\n")[0],
       siteName: site.name,
       ...(item?.image && imageUrl
         ? {
@@ -91,17 +121,26 @@ export const getLocalizedMetadata = ({
     description:
       metaDescription ||
       shortContent ||
-      (description ? removeMarkdown(description) : undefined),
+      plainDescription ||
+      siteDescription,
     keywords: keywords?.split(", "),
     openGraph: getOpenGraphFromLocalizedContent(item),
     ...overrides,
   };
 };
 
-// Gets metadata for a single item that is queried by a slug.
-// When a getItem is not passed, it will simply use the overrides passed
+/** A translated name, as a namespace and key in the dictionaries. */
+type SectionTitle = { namespace: string; key: string };
+
+// Gets metadata for a single item that is queried by a slug. A section route
+// (such as /events) passes the CMS page that may stand in for it, and its
+// translated name to title the page when there is no such page or it has no
+// title.
 export const getGenerateMetadata =
-  (getItem: (params: { slug: string }) => Promise<{ data: any }>) =>
+  (
+    getItem: (params: { slug: string }) => Promise<{ data: any }>,
+    { sectionTitle }: { sectionTitle?: SectionTitle } = {},
+  ) =>
   async ({ params }: { params: Promise<Params & { slug: string }> }) => {
     try {
       const { slug, locale } = await params;
@@ -112,14 +151,26 @@ export const getGenerateMetadata =
         getItem({ slug }),
       ]);
 
-      if (!site || !item) {
+      if (!site) {
         return {};
       }
 
+      // No item (a section such as /events with no CMS page of its own): fall
+      // back to the site's own title and description rather than none at all.
+      const fallbackTitle = sectionTitle
+        ? (
+            await getTranslations({
+              locale,
+              namespace: sectionTitle.namespace,
+            })
+          )(sectionTitle.key)
+        : undefined;
+
       const metadata = getLocalizedMetadata({
         locale,
-        item,
+        item: item ?? undefined,
         site,
+        fallbackTitle,
       });
 
       return metadata;

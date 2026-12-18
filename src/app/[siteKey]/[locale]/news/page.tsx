@@ -1,8 +1,14 @@
 import { NewsView } from "@/components";
+import { getGenerateMetadata } from "@/lib";
 import { Params } from "@/types";
-import { type SearchParams } from "@venuecms/sdk-next";
+import { type SearchParams, getPage } from "@venuecms/sdk-next";
 
 import { setupSSR } from "@/components/utils";
+
+export const generateMetadata = getGenerateMetadata(
+  () => getPage({ slug: "news" }),
+  { sectionTitle: { namespace: "news", key: "news" } },
+);
 
 const NewsPage = async ({
   params,
