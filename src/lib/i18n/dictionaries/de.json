@@ -53,7 +53,9 @@
     "pagination": "Seitennavigation",
     "previous_page": "Vorherige Seite",
     "next_page": "Nächste Seite",
-    "listing_pagination": "Seitennavigation für {label}"
+    "listing_pagination": "Seitennavigation für {label}",
+    "page": "Seite {page}",
+    "listing_pages": "{label} – Seiten"
   },
   "listings": {
     "events": "Veranstaltungen",

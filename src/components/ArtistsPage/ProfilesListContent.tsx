@@ -6,6 +6,7 @@ import { connection } from "next/server";
 
 import { SubPages } from "@/components/Page/SubPages";
 import { PaginationLinks } from "@/components/Pagination";
+import { PageSwipe } from "@/components/Pagination/PageSwipe";
 import { ProfilesGrid } from "@/components/ProfilesGrid";
 import { FullWidthLayout } from "@/components/layout";
 
@@ -52,11 +53,13 @@ export async function ProfilesListContent({
     // than in a column of its own: five columns of cards need the room.
     <FullWidthLayout>
       <p className="text-sm text-primary">{pageTitle}</p>
-      {records.length ? (
-        <ProfilesGrid profiles={records} />
-      ) : (
-        <p className="text-sm text-secondary">{t("no_profiles_found")}</p>
-      )}
+      <PageSwipe key={currentPage}>
+        {records.length ? (
+          <ProfilesGrid profiles={records} />
+        ) : (
+          <p className="text-sm text-secondary">{t("no_profiles_found")}</p>
+        )}
+      </PageSwipe>
       <PaginationLinks
         prevHref={currentPage <= 0 ? null : `/artists?page=${currentPage - 1}`}
         nextHref={hasNext ? `/artists?page=${currentPage + 1}` : null}

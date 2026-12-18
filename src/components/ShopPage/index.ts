@@ -1,1 +1,4 @@
-export { ProductsListSection } from "./ProductsListSection";
+export {
+  ProductsListSection,
+  ProductsListSkeleton,
+} from "./ProductsListSection";

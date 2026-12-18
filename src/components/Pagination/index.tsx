@@ -2,8 +2,9 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ReactNode } from "react";
 
-import { Link } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+
+import { PagerLink } from "./PagerLink";
 
 /**
  * The prev/next control itself: two arrows and nothing else.
@@ -22,7 +23,6 @@ export const PaginationLinks = ({
   prevHref,
   nextHref,
   label,
-  scroll = true,
   className,
 }: {
   prevHref: string | null;
@@ -36,16 +36,6 @@ export const PaginationLinks = ({
    * one moves. Omitted, it falls back to the generic translated label.
    */
   label?: string;
-  /**
-   * Whether following a page link scrolls to the top, as Next does by default.
-   *
-   * True suits a pager that owns its page: `/archive` and `/shop` are the
-   * listing, so the new page's first record is what a reader wants in view.
-   * A listing block is the exception — it sits inside an article the reader is
-   * part-way through, and scrolling to the top there abandons the content they
-   * were reading to page a few records inside it.
-   */
-  scroll?: boolean;
   className?: string;
 }) => {
   const t = useTranslations("pagination");
@@ -54,6 +44,7 @@ export const PaginationLinks = ({
     href: string | null,
     children: ReactNode,
     linkLabel: string,
+    direction: "forward" | "back",
   ) => {
     // The arrows are icons with no text, so without a name on the link itself
     // there is nothing for a screen reader to announce but the URL.
@@ -69,9 +60,9 @@ export const PaginationLinks = ({
     }
 
     return (
-      <Link href={href} aria-label={linkLabel} scroll={scroll}>
+      <PagerLink href={href} aria-label={linkLabel} direction={direction}>
         {children}
-      </Link>
+      </PagerLink>
     );
   };
 
@@ -84,8 +75,14 @@ export const PaginationLinks = ({
         prevHref,
         <ArrowLeft className="size-6" />,
         t("previous_page"),
+        "back",
       )}
-      {renderLink(nextHref, <ArrowRight className="size-6" />, t("next_page"))}
+      {renderLink(
+        nextHref,
+        <ArrowRight className="size-6" />,
+        t("next_page"),
+        "forward",
+      )}
     </nav>
   );
 };

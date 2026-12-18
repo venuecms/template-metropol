@@ -35,7 +35,7 @@ const siteKeyOf = async (host: string): Promise<string> => {
  * these sites is served that site's icon; every other site gets
  * public/favicon.svg.
  */
-const SITE_FAVICONS = new Set(["metropol-bratislava"]);
+const SITE_FAVICONS = new Set(["metropol-bratislava", "larry"]);
 
 export default async function proxy(request: NextRequest) {
   const url = new URL(request.url);

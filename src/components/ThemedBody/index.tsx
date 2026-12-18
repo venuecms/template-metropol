@@ -1,5 +1,4 @@
 import { getSite } from "@venuecms/sdk-next";
-import { ThemeProvider } from "next-themes";
 import {
   Atkinson_Hyperlegible_Next,
   Cardo,
@@ -23,7 +22,9 @@ import {
   IMAGE_FALLBACK_CLASS,
 } from "@/components/VenueImage";
 
+import { ThemeProvider } from "./ThemeProvider";
 import { buildThemeColorOverrideCss } from "./colors";
+import { customFontUrl } from "./customFont";
 import { buildImageFallbackCss } from "./imageFallback";
 import { buildLogoScaleCss } from "./logoScale";
 import { buildTextCaseCss } from "./textCase";
@@ -207,6 +208,8 @@ export const ThemedBody = async ({
   // option is a saved choice of its own: Schibsted Grotesk.
   const fontStyle =
     ThemeFonts[fontName as keyof typeof ThemeFonts] ?? ThemeFonts.Questrial;
+  const customFontSrc =
+    fontName === "custom" && site ? await customFontUrl(site.id) : null;
 
   return (
     <ThemeProvider attribute="class" forcedTheme={themeId}>
@@ -251,12 +254,12 @@ export const ThemedBody = async ({
         {featuredTintCss}
       </style>
       <div className="flex min-h-screen flex-col" style={fontStyle}>
-        {fontName === "custom" && site && (
+        {customFontSrc && (
           <style>
             {`
               @font-face {
                 font-family: 'custom';
-                src: url('/media/sites/${site.id}/fonts/custom.woff2') format('woff2');
+                src: url('${customFontSrc}') format('woff2');
                 font-weight: normal;
                 font-style: normal;
                 font-display: swap;

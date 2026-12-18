@@ -5,6 +5,7 @@ import {
   getLocalizedContent,
 } from "@venuecms/sdk-next";
 import { getLocale } from "next-intl/server";
+import { cacheLife } from "next/cache";
 
 import { contentComponents, contentHandlers } from "@/components/ListingBlock";
 import { VenueImage } from "@/components/VenueImage";
@@ -16,6 +17,21 @@ import { formatDate } from "../utils/date";
 import { NewsArticleNav } from "./NewsArticleNav";
 import { NewsSidebar } from "./NewsSidebar";
 import { getNewsRecords } from "./utils";
+
+// Cached because the date library's TZDate constructor reads the clock
+// (`new Date()`) before setting the date it is given, which Next refuses while
+// prerendering. The text depends only on these arguments, so it never goes
+// stale.
+async function articleDate(date: string, locale: string) {
+  "use cache";
+  cacheLife("max");
+  return formatDate({
+    date,
+    withTime: false,
+    template: "EEEE d MMMM yyyy",
+    locale,
+  });
+}
 
 export const NewsArticle = async ({
   article,
@@ -45,12 +61,7 @@ export const NewsArticle = async ({
 
   const date =
     typeof article.date === "string"
-      ? formatDate({
-          date: article.date,
-          withTime: false,
-          template: "EEEE d MMMM yyyy",
-          locale,
-        })
+      ? await articleDate(article.date, locale)
       : null;
 
   return (
