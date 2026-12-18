@@ -1,6 +1,7 @@
 {
   "menu": {
     "search": "Search",
+    "close_search": "Close search",
     "menu": "Menu",
     "pages": "Pages",
     "language": "Language"

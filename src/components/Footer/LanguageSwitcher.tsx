@@ -3,7 +3,6 @@
 import { useLocale, useTranslations } from "next-intl";
 
 import { Link, type Locale, usePathname } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
 
 /** A language's name in that language, e.g. "Slovenčina" for `sk`. */
 const nativeName = (locale: string) => {
@@ -27,7 +26,22 @@ export const LanguageSwitcher = ({ locales }: { locales: Locale[] }) => {
     <nav aria-label={t("language")}>
       <ul className="flex flex-wrap gap-x-4 gap-y-2 uppercase tracking-wide">
         {locales.map((locale) => {
-          const isCurrent = locale === current;
+          // The language being read is marked, not linked: a link to the page
+          // already open goes nowhere, and shares its address with others
+          // (the logo, on the homepage) under a different name.
+          if (locale === current) {
+            return (
+              <li key={locale}>
+                <span
+                  lang={locale}
+                  title={nativeName(locale)}
+                  aria-current="true"
+                >
+                  {locale}
+                </span>
+              </li>
+            );
+          }
 
           return (
             <li key={locale}>
@@ -37,11 +51,7 @@ export const LanguageSwitcher = ({ locales }: { locales: Locale[] }) => {
                 lang={locale}
                 hrefLang={locale}
                 title={nativeName(locale)}
-                aria-current={isCurrent ? "true" : undefined}
-                className={cn(
-                  "transition-opacity hover:opacity-100",
-                  !isCurrent && "opacity-70",
-                )}
+                className="opacity-70 transition-opacity hover:opacity-100"
               >
                 {locale}
               </Link>
