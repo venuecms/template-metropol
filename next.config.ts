@@ -10,6 +10,12 @@ const nextConfig: NextConfig = {
   transpilePackages: ["lucide-react", "@venuecms/sdk"],
   images: {
     minimumCacheTTL: 31536000,
+    // Next's defaults with widths between them, so a browser picking from the
+    // srcset rounds up to a file near the size the image is drawn. A `sizes`
+    // in vw gets no width below the first of these, and the default 640 sent
+    // ~400px grid cards a file half as wide again; 1280 and 1536 do the same
+    // for full-width images that otherwise jumped from 1200 to 1920.
+    deviceSizes: [420, 640, 750, 828, 1080, 1200, 1280, 1536, 1920, 2048, 3840],
     remotePatterns: [
       {
         protocol: "https",
