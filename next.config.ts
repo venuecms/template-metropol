@@ -1,6 +1,8 @@
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
+import { MEDIA_ORIGIN } from "./src/lib/media";
+
 const withNextIntl = createNextIntlPlugin("./src/lib/i18n/request.ts");
 
 /** @type {import('next').NextConfig} */
@@ -32,8 +34,7 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/media/:path*",
-        destination:
-          "https://eisvdiypdhqebatccxpr.supabase.co/storage/v1/object/public/venue-platform-media-public-dev/:path*",
+        destination: `${MEDIA_ORIGIN}/:path*`,
       },
     ];
   },
