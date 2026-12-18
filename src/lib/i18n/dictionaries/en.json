@@ -53,7 +53,9 @@
     "pagination": "Pagination",
     "previous_page": "Previous page",
     "next_page": "Next page",
-    "listing_pagination": "{label} pagination"
+    "listing_pagination": "{label} pagination",
+    "page": "Page {page}",
+    "listing_pages": "{label} pages"
   },
   "listings": {
     "events": "Events",

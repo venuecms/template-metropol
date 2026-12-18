@@ -1,26 +1,31 @@
-import { Page } from "@/components";
 import { getGenerateMetadata } from "@/lib";
 import { Params } from "@/types";
-import { type SearchParams, getLocalizedContent } from "@venuecms/sdk-next";
+import { type SearchParams } from "@venuecms/sdk-next";
 import { getPage } from "@venuecms/sdk-next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
-import { PageListing } from "@/components/PageListing";
+import { SiteContentSkeleton } from "@/components/HomePage/LoadingSkeletons";
+import { PageByType } from "@/components/Page/PageByType";
 import { setupSSR } from "@/components/utils";
-import { resolvePageListingLayout } from "@/components/utils/pageLayout";
 
 export const generateMetadata = getGenerateMetadata(getPage);
 
-const PagePage = async ({
-  params,
-  searchParams,
-}: {
+type PageProps = {
   params: Promise<{ slug: string } & Params>;
   // Read here and handed down because only a route segment can: a listing block
   // sits too deep inside the content to ask for the URL it is being paged by.
   searchParams: Promise<SearchParams>;
-}) => {
-  const { slug, locale } = await params;
+};
+
+const PagePage = ({ params, searchParams }: PageProps) => (
+  <Suspense fallback={<SiteContentSkeleton />}>
+    <PageContent params={params} searchParams={searchParams} />
+  </Suspense>
+);
+
+const PageContent = async ({ params, searchParams }: PageProps) => {
+  const { slug } = await params;
   await setupSSR({ params });
 
   // Awaited out here, alongside `params`, rather than at the call sites below:
@@ -36,22 +41,7 @@ const PagePage = async ({
       notFound();
     }
 
-    const listingLayout = resolvePageListingLayout(page.type);
-
-    if (listingLayout) {
-      const { content } = getLocalizedContent(page.localizedContent, locale);
-
-      return (
-        <PageListing
-          layout={listingLayout}
-          title={content.title ?? undefined}
-          content={content}
-          searchParams={resolvedSearchParams}
-        />
-      );
-    }
-
-    return <Page page={page} searchParams={resolvedSearchParams} />;
+    return <PageByType page={page} searchParams={resolvedSearchParams} />;
   } catch (error) {
     console.error(error);
     notFound();

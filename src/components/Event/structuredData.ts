@@ -1,4 +1,4 @@
-import { TZDate } from "@date-fns/tz";
+import { tzOffset } from "@date-fns/tz";
 import {
   type LocationSlim,
   type Site,
@@ -51,6 +51,10 @@ export const siteOriginOf = (
  * the venue's zone with its offset (2026-12-17T19:00:00+01:00), so it reads as
  * the time on the poster. One saved without a time is a date alone: its stored
  * time is a placeholder, and Google would show it as a real start time.
+ *
+ * Worked from the zone's offset rather than a TZDate, whose constructor reads
+ * the clock (`new Date()`) whatever it is given, which Next refuses while
+ * prerendering.
  */
 export const structuredDateOf = ({
   date,
@@ -61,8 +65,25 @@ export const structuredDateOf = ({
   hasTime: boolean;
   timeZone?: string;
 }): string => {
-  const zoned = timeZone ? new TZDate(date, timeZone) : new Date(date);
-  return format(zoned, hasTime ? "yyyy-MM-dd'T'HH:mm:ssXXX" : "yyyy-MM-dd");
+  const instant = new Date(date);
+  if (!timeZone) {
+    return format(instant, hasTime ? "yyyy-MM-dd'T'HH:mm:ssXXX" : "yyyy-MM-dd");
+  }
+
+  const offset = tzOffset(timeZone, instant);
+  // The venue's wall clock, read off the UTC fields.
+  const wall = new Date(instant.getTime() + offset * 60_000).toISOString();
+  const day = wall.slice(0, 10);
+  if (!hasTime) {
+    return day;
+  }
+
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const zone =
+    offset === 0
+      ? "Z"
+      : `${offset < 0 ? "-" : "+"}${pad(Math.floor(Math.abs(offset) / 60))}:${pad(Math.abs(offset) % 60)}`;
+  return `${day}T${wall.slice(11, 19)}${zone}`;
 };
 
 /**

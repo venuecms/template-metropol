@@ -93,6 +93,7 @@ const records = {
       slug: title,
       order: 0,
       featured: false,
+      author: "",
       artists: [],
       localizedContent: localizedContent(title),
     })),

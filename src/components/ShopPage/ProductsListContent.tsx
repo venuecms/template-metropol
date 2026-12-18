@@ -7,6 +7,7 @@ import { connection } from "next/server";
 import { ListProduct } from "@/components/ListProduct";
 import { SubPages } from "@/components/Page/SubPages";
 import { Pagination } from "@/components/Pagination";
+import { PageSwipe } from "@/components/Pagination/PageSwipe";
 
 const ITEMS_PER_PAGE = 50;
 
@@ -48,25 +49,29 @@ export async function ProductsListContent({
 
   return (
     <section className="pb-20 pt-6">
-      <div className="grid gap-8 pb-20 sm:max-w-full lg:grid-cols-2 xl:grid-cols-4">
-        {topProducts?.length
-          ? topProducts.map((product) => (
-              <ListProduct
-                key={product.slug}
-                featured={true}
-                product={product}
-                site={site}
-              />
-            ))
-          : t("no_products_found")}
-      </div>
-      {moreProducts?.length ? (
-        <div className="grid grid-cols-2 gap-8 sm:max-w-full lg:grid-cols-[repeat(4,minmax(1rem,32rem))] xl:grid-cols-[repeat(6,minmax(1rem,32rem))]">
-          {moreProducts.map((product) => (
-            <ListProduct key={product.slug} product={product} site={site} />
-          ))}
+      <PageSwipe key={currentPage}>
+        <div>
+          <div className="grid gap-8 pb-20 sm:max-w-full lg:grid-cols-2 xl:grid-cols-4">
+            {topProducts?.length
+              ? topProducts.map((product) => (
+                  <ListProduct
+                    key={product.slug}
+                    featured={true}
+                    product={product}
+                    site={site}
+                  />
+                ))
+              : t("no_products_found")}
+          </div>
+          {moreProducts?.length ? (
+            <div className="grid grid-cols-2 gap-8 sm:max-w-full lg:grid-cols-[repeat(4,minmax(1rem,32rem))] xl:grid-cols-[repeat(6,minmax(1rem,32rem))]">
+              {moreProducts.map((product) => (
+                <ListProduct key={product.slug} product={product} site={site} />
+              ))}
+            </div>
+          ) : null}
         </div>
-      ) : null}
+      </PageSwipe>
       {moreProducts?.length && totalPages > 1 ? (
         <Pagination
           currentPage={currentPage}

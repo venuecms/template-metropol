@@ -36,11 +36,14 @@ import type { ListingPagination } from "@venuecms/sdk-next";
 import { useTranslations } from "next-intl";
 
 import { PaginationLinks } from "@/components/Pagination";
+import { PageNumbers } from "@/components/Pagination/PageNumbers";
+import { PageSwipe } from "@/components/Pagination/PageSwipe";
 
 export const PaginatedListing = ({
   pagination,
   records,
   label,
+  pageNumbersClassName,
   children,
 }: {
   pagination: ListingPagination | null;
@@ -51,6 +54,12 @@ export const PaginatedListing = ({
   records: readonly unknown[];
   /** Names this pager's nav, so several on one page stay tellable apart. */
   label: string;
+  /**
+   * Draws the page numbers as well as the arrows, placed by this class: where
+   * they belong depends on the frame around the block, which only the caller
+   * knows. Without it there are only the arrows.
+   */
+  pageNumbersClassName?: string;
   children: React.ReactNode;
 }) => {
   const t = useTranslations("pagination");
@@ -62,10 +71,6 @@ export const PaginatedListing = ({
         prevHref={links.prevHref}
         nextHref={links.nextHref}
         label={t("listing_pagination", { label })}
-        // A block is a few records inside an article, so paging it must leave
-        // the reader where they were. Next scrolls to the top on navigation by
-        // default, which reads as the whole page having reloaded.
-        scroll={false}
       />
     ) : null;
 
@@ -73,10 +78,21 @@ export const PaginatedListing = ({
     return links?.prevHref ? pager : null;
   }
 
+  // Marks where this listing starts, so paging it scrolls back up to its first
+  // record rather than to the top of the article it sits in. Only the records
+  // swipe; the numbers and arrows that moved them stay put.
   return (
-    <>
-      {children}
+    <div data-listing>
+      {links && pageNumbersClassName !== undefined ? (
+        <PageNumbers
+          hrefs={links.hrefs}
+          current={pagination.pageNumber}
+          label={t("listing_pages", { label })}
+          className={pageNumbersClassName}
+        />
+      ) : null}
+      <PageSwipe key={pagination?.page ?? 0}>{children}</PageSwipe>
       {pager}
-    </>
+    </div>
   );
 };

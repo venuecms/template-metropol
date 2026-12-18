@@ -3,20 +3,30 @@ import { getGenerateMetadata } from "@/lib";
 import { Params } from "@/types";
 import { type SearchParams, getNewsArticle } from "@venuecms/sdk-next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 
+import { NewsSkeleton } from "@/components/HomePage/LoadingSkeletons";
 import { setupSSR } from "@/components/utils";
 
 export const generateMetadata = getGenerateMetadata(getNewsArticle);
 
-const NewsArticlePage = async ({
-  params,
-  searchParams,
-}: {
+type NewsArticlePageProps = {
   params: Promise<{ slug: string } & Params>;
   // Read here and handed down because only a route segment can: a listing block
   // sits too deep inside the content to ask for the URL it is being paged by.
   searchParams: Promise<SearchParams>;
-}) => {
+};
+
+const NewsArticlePage = ({ params, searchParams }: NewsArticlePageProps) => (
+  <Suspense fallback={<NewsSkeleton />}>
+    <NewsArticleContent params={params} searchParams={searchParams} />
+  </Suspense>
+);
+
+const NewsArticleContent = async ({
+  params,
+  searchParams,
+}: NewsArticlePageProps) => {
   const { slug } = await params;
   await setupSSR({ params });
 

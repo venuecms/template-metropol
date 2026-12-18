@@ -15,7 +15,7 @@ function ProductsListError() {
   );
 }
 
-function ProductsListSkeleton() {
+export function ProductsListSkeleton() {
   return (
     <section className="pb-20 pt-6">
       <div className="grid gap-8 pb-20 sm:max-w-full lg:grid-cols-2 xl:grid-cols-4">

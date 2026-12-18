@@ -53,7 +53,9 @@
     "pagination": "Paginering",
     "previous_page": "Forrige side",
     "next_page": "Næste side",
-    "listing_pagination": "Paginering for {label}"
+    "listing_pagination": "Paginering for {label}",
+    "page": "Side {page}",
+    "listing_pages": "{label} – sider"
   },
   "listings": {
     "events": "Begivenheder",
