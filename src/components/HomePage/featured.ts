@@ -24,10 +24,10 @@ export const upcomingEventsQuery = {
 } as const;
 
 /**
- * The events shown full screen at the top of the homepage: any starting today
- * in the venue's zone come first, in the order they start, promoted out of the
- * upcoming list; then the events marked featured. An event that is both is
- * shown once, with today's. Cancelled events aren't promoted, though one
+ * The events shown full screen at the top of the homepage: the events marked
+ * featured come first; then any others starting today in the venue's zone, in
+ * the order they start, promoted out of the upcoming list. An event that is
+ * both is shown once, with the featured. Cancelled events aren't promoted, though one
  * marked featured still shows as it did.
  */
 export const homepageFeaturedEvents = ({
@@ -41,8 +41,10 @@ export const homepageFeaturedEvents = ({
   now: Date;
   timeZone?: string;
 }): VenueEvent[] => {
+  const featuredIds = new Set(featured.map(({ id }) => id));
   const today = upcoming.filter(
     (event) =>
+      !featuredIds.has(event.id) &&
       event.publishState !== "CANCELLED" &&
       sameDayLabel({
         start: event.startDate,
@@ -51,7 +53,6 @@ export const homepageFeaturedEvents = ({
         timeZone,
       }) !== null,
   );
-  const todayIds = new Set(today.map(({ id }) => id));
 
-  return [...today, ...featured.filter(({ id }) => !todayIds.has(id))];
+  return [...featured, ...today];
 };
