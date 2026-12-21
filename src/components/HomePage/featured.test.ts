@@ -25,7 +25,7 @@ const event = (
 const ids = (events: VenueEvent[]) => events.map(({ id }) => id);
 
 describe("homepageFeaturedEvents", () => {
-  it("puts events starting today above the featured ones", () => {
+  it("puts the featured events above those starting today", () => {
     const featured = [event("featured", "2026-11-30T20:00:00+01:00")];
     const upcoming = [
       event("today-afternoon", "2026-11-24T15:00:00+01:00"),
@@ -35,12 +35,12 @@ describe("homepageFeaturedEvents", () => {
 
     expect(
       ids(homepageFeaturedEvents({ featured, upcoming, now, timeZone })),
-    ).toEqual(["today-afternoon", "tonight", "featured"]);
+    ).toEqual(["featured", "today-afternoon", "tonight"]);
   });
 
-  it("shows a featured event starting today once, with today's", () => {
+  it("shows a featured event starting today once, with the featured", () => {
     const tonight = event("tonight", "2026-11-24T21:00:00+01:00");
-    const featured = [event("featured", "2026-11-30T20:00:00+01:00"), tonight];
+    const featured = [tonight, event("featured", "2026-11-30T20:00:00+01:00")];
 
     expect(
       ids(

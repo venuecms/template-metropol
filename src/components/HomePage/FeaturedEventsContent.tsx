@@ -21,9 +21,6 @@ export async function FeaturedEventsContent({ locale }: { locale: string }) {
 
   if (!site) return null;
 
-  // Read after `connection()`, so it is the request's time rather than the
-  // build's: "Today" and "Tonight", and which events are promoted for being
-  // today, depend on it.
   const now = new Date();
   const featuredEvents = homepageFeaturedEvents({
     featured: featured?.records ?? [],
@@ -35,7 +32,6 @@ export async function FeaturedEventsContent({ locale }: { locale: string }) {
   return (
     <>
       {featuredEvents.length ? (
-        // Spaced by the body's side padding, as the gap under each image is.
         <div className="flex flex-col gap-6 pb-16 sm:gap-12">
           {featuredEvents.map((event, index) => (
             <EventFeatured
